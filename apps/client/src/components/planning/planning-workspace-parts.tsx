@@ -581,7 +581,7 @@ export function ExpenseListItem({
               <p className="mt-1 text-sm text-muted">{expenseMetaLabel(expense, categoryName)}</p>
             </div>
             <div className="text-right md:hidden">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Valor</p>
+              <p className="text-[11px] font-medium text-muted">Valor</p>
               <div className="mt-1 font-semibold text-ink">
                 <MoneyValue value={formatCents(expense.amountInCents)} size="card" />
               </div>
@@ -597,26 +597,26 @@ export function ExpenseListItem({
         </div>
 
         <div className="grid gap-1 text-sm">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Vencimento</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Vencimento</p>
           <p className="font-medium text-ink">{formatLocalDate(expense.date)}</p>
           <p className="text-xs text-muted">as {expense.time}</p>
         </div>
 
         <div className="grid gap-2 text-sm xl:justify-items-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Status</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Status</p>
           <ExpenseStatusBadge expense={expense} dueState={dueState} />
           {expense.status === "completed" && expense.completedAt ? <p className="text-xs text-muted xl:w-[12.5rem] xl:text-center">{formatCompletedAt(expense.completedAt)}</p> : null}
         </div>
 
         <div className="hidden gap-1 text-sm md:grid xl:text-right">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Valor</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Valor</p>
           <div className="font-semibold text-ink">
             <MoneyValue value={formatCents(expense.amountInCents)} size="table" />
           </div>
         </div>
 
         <div className="flex flex-col gap-2 xl:items-end">
-          <p className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-muted md:block xl:hidden">Acoes</p>
+          <p className="hidden text-[11px] font-medium text-muted md:block xl:hidden">Acoes</p>
           {canMarkExpenseAsPaid(expense) ? (
             <button
               type="button"
@@ -633,11 +633,11 @@ export function ExpenseListItem({
             </div>
           )}
           <details className="relative w-full xl:w-auto">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/40 hover:text-ink">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/40 hover:text-ink">
               <MoreHorizontal size={16} />
               <span className="sr-only">Mais acoes</span>
             </summary>
-            <div className="absolute right-0 top-[calc(100%+0.5rem)] z-10 flex w-48 flex-col rounded-lg border border-line bg-panel p-2 shadow-soft">
+            <div className="absolute right-0 top-[calc(100%+0.5rem)] z-10 flex w-48 flex-col rounded-xl border border-line bg-panel p-2 shadow-soft">
               <button type="button" onClick={() => onEdit(expense)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-ink">Editar</button>
               <button type="button" onClick={() => onDelete(expense)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-rose">Excluir</button>
               {expense.recurring ? <button type="button" onClick={() => onDeleteSeries(expense)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-rose">Excluir serie</button> : null}
@@ -698,7 +698,7 @@ export function IncomeEntryListItem({
               <p className="mt-1 text-sm text-muted">{incomeEntryMetaLabel(entry)}</p>
             </div>
             <div className="text-right md:hidden">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Valor</p>
+              <p className="text-[11px] font-medium text-muted">Valor</p>
               <div className="mt-1 font-semibold text-accent">
                 <MoneyValue value={formatCents(entry.amountInCents)} size="card" />
               </div>
@@ -708,13 +708,13 @@ export function IncomeEntryListItem({
         </div>
 
         <div className="grid gap-1 text-sm">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Data</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Data</p>
           <p className="font-medium text-ink">{formatLocalDate(entry.date)}</p>
           <p className="text-xs text-muted">as {entry.time}</p>
         </div>
 
         <div className="grid gap-2 text-sm xl:justify-items-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Status</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Status</p>
           <span className={`inline-grid h-9 w-[12.5rem] max-w-full grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-2 rounded-full border px-3 text-xs font-medium leading-none ${incomeEntryStatusToneClass(entry.status)}`}>
             <span className="flex h-3.5 w-3.5 items-center justify-center">{incomeEntryStatusIcon(entry.status)}</span>
             <span className="truncate text-left">{incomeStatusLabels[entry.status]}</span>
@@ -723,14 +723,14 @@ export function IncomeEntryListItem({
         </div>
 
         <div className="hidden gap-1 text-sm md:grid xl:text-right">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted xl:hidden">Valor</p>
+          <p className="text-[11px] font-medium text-muted xl:hidden">Valor</p>
           <div className="font-semibold text-accent">
             <MoneyValue value={formatCents(entry.amountInCents)} size="table" />
           </div>
         </div>
 
         <div className="flex flex-col gap-2 xl:items-end">
-          <p className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-muted md:block xl:hidden">Acoes</p>
+          <p className="hidden text-[11px] font-medium text-muted md:block xl:hidden">Acoes</p>
           {canMarkIncomeEntryAsReceived(entry) ? (
             <button
               type="button"
@@ -747,11 +747,11 @@ export function IncomeEntryListItem({
             </div>
           )}
           <details className="relative w-full xl:w-auto">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/40 hover:text-ink">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/40 hover:text-ink">
               <MoreHorizontal size={16} />
               <span className="sr-only">Mais acoes</span>
             </summary>
-            <div className="absolute right-0 top-[calc(100%+0.5rem)] z-10 flex w-48 flex-col rounded-lg border border-line bg-panel p-2 shadow-soft">
+            <div className="absolute right-0 top-[calc(100%+0.5rem)] z-10 flex w-48 flex-col rounded-xl border border-line bg-panel p-2 shadow-soft">
               <button type="button" onClick={() => onEdit(entry)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-ink">Editar</button>
               <button type="button" onClick={() => onDelete(entry)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-rose">Excluir</button>
               {entry.recurring ? <button type="button" onClick={() => onDeleteSeries(entry)} className="rounded-lg px-3 py-2 text-left text-sm text-muted transition hover:bg-elevated hover:text-rose">Excluir serie</button> : null}

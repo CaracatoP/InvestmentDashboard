@@ -36,7 +36,6 @@ export function PieChart({ data, height = 280 }: PieChartProps) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const slices = data.map((item, index) => ({ ...item, fill: resolveChartColor(item.color, palette, index) }));
   const total = slices.reduce((sum, item) => sum + Number(item.value ?? 0), 0);
-  const showTargets = slices.some((item) => item.targetPercentage > 0);
   const active = slices.find((item) => item.category === activeCategory);
 
   return (
@@ -87,7 +86,6 @@ export function PieChart({ data, height = 280 }: PieChartProps) {
             </span>
             <span className="shrink-0 text-right tabular-nums">
               <span className="font-medium text-ink">{formatPercentage(item.currentPercentage)}</span>
-              {showTargets ? <span className="ml-1.5 text-xs text-muted">meta {formatPercentage(item.targetPercentage)}</span> : null}
             </span>
           </li>
         ))}

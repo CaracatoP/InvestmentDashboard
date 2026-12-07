@@ -20,7 +20,6 @@ test("chart consumers use deferred chart entrypoints", () => {
   const consumers = [
     "src/pages/DashboardPage.tsx",
     "src/pages/DividendsPage.tsx",
-    "src/pages/RebalancingPage.tsx",
     "src/pages/PortfolioPage.tsx",
     "src/pages/AssetPage.tsx",
     "src/pages/ProjectionsPage.tsx",

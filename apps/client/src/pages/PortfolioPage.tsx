@@ -1,10 +1,7 @@
 import { RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LazyPieChart } from "../components/charts/LazyCharts";
-import { chartSequence } from "../components/charts/chart-theme";
 import { PageHeader } from "../components/ui/PageHeader";
-import { ProgressBar } from "../components/ui/ProgressBar";
 import { EmptyState, MobileDataCard } from "../components/ui/Responsive";
 import { StatCard } from "../components/ui/StatCard";
 import { MoneyValue } from "../components/ui/ValueDisplay";
@@ -13,7 +10,6 @@ import { useInvestmentStore } from "../stores/useInvestmentStore";
 import type { Asset } from "../types/investments";
 import { formatCurrency, formatPercentage, formatQuantity } from "../utils/formatters";
 
-const allocationColors = chartSequence;
 const positionFilters = ["Com posicao", "Todos", "Sem posicao", "Com erro de cotacao"];
 const quoteStatusFilters = ["Todos", "Atualizada", "Fallback", "Indisponivel", "Erro"];
 
@@ -119,23 +115,11 @@ export function PortfolioPage() {
     });
   }, [category, portfolio?.assets, positionFilter, quoteStatusFilter, search]);
 
-  const allocationChartData = useMemo(
-    () =>
-      (portfolio?.allocationComparison ?? []).map((item, index) => ({
-        ...item,
-        value: item.value ?? 0,
-        color: item.color ?? allocationColors[index % allocationColors.length]
-      })),
-    [portfolio?.allocationComparison]
-  );
   const lastPriceAt = portfolio?.assets
     .map((asset) => asset.lastPriceAt)
     .filter(Boolean)
     .sort()
     .at(-1);
-  const recommendedCategory = portfolio?.allocation?.largestDeficit;
-  const suggestedTicker = portfolio?.recommendation.ticker && portfolio.recommendation.ticker !== "Caixinha" ? portfolio.recommendation.ticker : "";
-  const suggestedAsset = suggestedTicker ? activePositions.find((asset) => asset.ticker === suggestedTicker && hasValidPrice(asset)) : undefined;
 
   async function handleRefresh() {
     if (isRefreshing) return;
@@ -183,7 +167,7 @@ export function PortfolioPage() {
         <StatCard label="Cotacoes indisponiveis" value={String(summary.unavailableCount)} detail="Requer refresh ou provider" icon={<RefreshCw size={18} />} tone={summary.unavailableCount > 0 ? "amber" : "green"} />
       </section>
 
-      <section className="portfolio-desktop-grid grid min-w-0 gap-4">
+      <section className="grid min-w-0 gap-4">
         <div className="min-w-0 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4">
           <div className="mb-4 flex flex-col gap-3">
             <div className="portfolio-filters grid gap-3 lg:grid-cols-2">
@@ -405,52 +389,6 @@ export function PortfolioPage() {
           )}
         </div>
 
-        <aside className="min-w-0 space-y-4">
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 sm:p-5">
-            <p className="text-sm text-muted">Aporte recomendado</p>
-            <h2 className="mt-2 break-words text-xl font-semibold text-ink">{recommendedCategory?.label ?? (portfolio.recommendation.category || "A definir")}</h2>
-            <div className="mt-4 grid gap-2 text-sm text-muted">
-              <p className="flex items-center justify-between gap-3 rounded-lg bg-elevated px-3 py-2">
-                <span>Atual</span>
-                <span className="text-ink">{formatPercentage(recommendedCategory?.currentPercent ?? 0)}</span>
-              </p>
-              <p className="flex items-center justify-between gap-3 rounded-lg bg-elevated px-3 py-2">
-                <span>Alvo</span>
-                <span className="text-ink">{formatPercentage(recommendedCategory?.targetPercent ?? 0)}</span>
-              </p>
-              <p className="flex items-center justify-between gap-3 rounded-lg bg-elevated px-3 py-2">
-                <span>Deficit</span>
-                <span className="min-w-0 text-right text-ink">
-                  <MoneyValue value={formatCurrency(recommendedCategory?.amountNeeded ?? 0)} />
-                </span>
-              </p>
-              <p className="break-words">Ativo sugerido: {suggestedAsset?.ticker ?? (suggestedTicker ? "Sem preco valido" : "Cadastre uma posicao elegivel")}</p>
-            </div>
-            <p className="mt-3 text-sm leading-6 text-muted">{portfolio.recommendation.reason}</p>
-            <p className="mt-2 text-xs text-muted">
-              Ultima cotacao: {suggestedAsset?.lastPriceAt ? new Date(suggestedAsset.lastPriceAt).toLocaleString("pt-BR") : "indisponivel"}
-            </p>
-          </article>
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 sm:p-5">
-            <h2 className="text-base font-semibold text-ink">Carteira ideal x atual</h2>
-            <div className="mt-4">
-              <LazyPieChart data={allocationChartData} height={220} />
-            </div>
-            <div className="mt-4 space-y-4">
-              {portfolio.allocationComparison.map((item) => (
-                <div key={item.category}>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-sm">
-                    <span className="break-words text-muted">{item.category}</span>
-                    <span className="shrink-0 text-ink">
-                      {formatPercentage(item.currentPercentage)} / {formatPercentage(item.targetPercentage)}
-                    </span>
-                  </div>
-                  <ProgressBar value={item.currentPercentage} tone={item.status === "balanced" ? "green" : item.difference > 0 ? "amber" : "blue"} />
-                </div>
-              ))}
-            </div>
-          </article>
-        </aside>
       </section>
     </div>
   );

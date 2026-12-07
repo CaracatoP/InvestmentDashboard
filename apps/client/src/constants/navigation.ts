@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  Bot,
   CalendarDays,
   ClipboardList,
   Landmark,
@@ -20,6 +19,5 @@ export const navigationItems = [
   { group: "Carteira", label: "Caixinhas", path: "/caixinhas", icon: Landmark },
   { group: "Ferramentas", label: "Projeções", path: "/projecoes", icon: BarChart3 },
   { group: "Ferramentas", label: "Histórico", path: "/historico", icon: History },
-  { group: "Ferramentas", label: "Assistente IA", path: "/assistente", icon: Bot },
   { group: "Ferramentas", label: "Configurações", path: "/configuracoes", icon: Settings }
 ] as const;

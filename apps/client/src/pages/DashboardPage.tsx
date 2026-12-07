@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BadgePercent, ChevronRight, Coins, Landmark, Layers3, Target, TrendingUp, Wallet } from "lucide-react";
+import { BadgePercent, ChevronRight, Coins, Landmark, Layers3, TrendingUp, Wallet } from "lucide-react";
 import { LazyBarChart, LazyLineChart, LazyPieChart } from "../components/charts/LazyCharts";
 import { ChartCard } from "../components/ui/ChartCard";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -64,7 +64,6 @@ export function DashboardPage() {
         <StatCard label="Valor investido" value={formatCurrency(metrics.investedValue)} detail="Base histórica de custo" icon={<Wallet size={18} />} tone="violet" />
         <StatCard label="Valor atual" value={formatCurrency(metrics.currentValue)} detail="Marcação manual atual" icon={<TrendingUp size={18} />} />
         <StatCard label="Lucro líquido" value={formatCurrency(metrics.netProfit)} detail="Lucro somado aos dividendos" icon={<Coins size={18} />} tone="amber" />
-        <StatCard label="Próximo aporte" value={dashboard.recommendation.ticker || "A definir"} detail={dashboard.recommendation.category} icon={<Target size={18} />} tone="rose" />
         </div>
       </details>
 
@@ -78,7 +77,7 @@ export function DashboardPage() {
             ]}
           />
         </ChartCard>
-        <ChartCard title="Patrimônio por categoria" description="Distribuição atual comparada ao alvo.">
+        <ChartCard title="Patrimônio por categoria" description="Distribuição atual da carteira.">
           <LazyPieChart data={dashboard.categoryAllocation} />
         </ChartCard>
       </section>
@@ -92,26 +91,7 @@ export function DashboardPage() {
         </ChartCard>
       </section>
 
-      <section className="mt-4 grid min-w-0 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-        <article className="min-w-0 rounded-xl border border-line bg-panel p-4 shadow-soft sm:p-5">
-          <p className="flex items-center gap-2 text-sm text-muted">
-            <Target size={16} className="text-accent" aria-hidden="true" />
-            Rebalanceamento automático
-          </p>
-          <h2 className="mt-3 break-words text-xl font-semibold tracking-tight text-ink">{dashboard.recommendation.action}</h2>
-          <p className="mt-2 max-w-prose break-words text-sm leading-6 text-muted">{dashboard.recommendation.reason}</p>
-          <ul className="mt-5 divide-y divide-line/70 border-t border-line/70">
-            {dashboard.recommendation.comparison.slice(0, 4).map((item) => (
-              <li key={item.category} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
-                <span className="break-words text-ink">{item.category}</span>
-                <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums ${item.difference > 0 ? "bg-amber/10 text-amber" : "bg-accent/10 text-accent"}`}>
-                  {item.difference > 0 ? "+" : ""}
-                  {item.difference.toFixed(1)}%
-                </span>
-              </li>
-            ))}
-          </ul>
-        </article>
+      <section className="mt-4">
         <ChartCard title="Últimas movimentações">
           <Timeline items={dashboard.recentMovements} />
         </ChartCard>

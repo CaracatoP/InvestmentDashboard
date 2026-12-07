@@ -37,7 +37,7 @@ export default function InvestmentContributionGoalsPage() {
             <StatCard label="Restante" value={formatCents(overview.summary.contributionGoalRemainingInCents)} icon={<CalendarDays size={18} />} tone={overview.summary.contributionGoalRemainingInCents > 0 ? "amber" : "green"} />
             <StatCard label="Percentual atingido" value={formatPercentage(overview.summary.contributionGoalPercent)} icon={<Target size={18} />} tone="violet" />
           </section>
-          <section className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+          <section className="rounded-xl border border-line bg-panel p-4 shadow-soft">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-sm">
               <span className="font-medium text-ink">Historico do mes atual</span>
               <span className="text-muted">{formatPercentage(overview.summary.contributionGoalPercent)}</span>
@@ -46,7 +46,7 @@ export default function InvestmentContributionGoalsPage() {
           </section>
         </>
       ) : (
-        <p className="rounded-lg border border-line bg-panel p-4 text-sm text-muted">Carregando meta de aporte...</p>
+        <p className="rounded-xl border border-line bg-panel p-4 text-sm text-muted">Carregando meta de aporte...</p>
       )}
     </div>
   );
