@@ -21,12 +21,19 @@ export const authRoutes = Router();
 const authLimiter = rateLimit({ keyPrefix: "auth", windowMs: 15 * 60 * 1000, max: 40 });
 const passwordLimiter = rateLimit({ keyPrefix: "password", windowMs: 15 * 60 * 1000, max: 10 });
 const approvalLimiter = rateLimit({ keyPrefix: "approval", windowMs: 15 * 60 * 1000, max: 30 });
+// Keyed by account: x-forwarded-for can be forged, the target e-mail cannot.
+const accountLimiter = rateLimit({
+  keyPrefix: "account",
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  key: (request) => `${request.path}:${String(request.body?.email ?? "").trim().toLowerCase()}`
+});
 
 authRoutes.post("/register", authLimiter, register);
-authRoutes.post("/login", authLimiter, login);
+authRoutes.post("/login", authLimiter, accountLimiter, login);
 authRoutes.post("/logout", requireAuth, csrfProtection, logout);
 authRoutes.get("/me", requireAuth, me);
-authRoutes.post("/forgot-password", passwordLimiter, forgotPassword);
+authRoutes.post("/forgot-password", passwordLimiter, accountLimiter, forgotPassword);
 authRoutes.post("/reset-password", passwordLimiter, resetPasswordController);
 authRoutes.post("/change-password", requireAuth, csrfProtection, passwordLimiter, changePasswordController);
 authRoutes.get("/approvals/:token/approve", approvalLimiter, confirmApproveByToken);

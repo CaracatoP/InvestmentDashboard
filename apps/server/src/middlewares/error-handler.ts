@@ -9,8 +9,6 @@ function redactUrl(url?: string) {
 }
 
 function logUnexpectedError(error: unknown, request: Request) {
-  if (process.env.NODE_ENV !== "development") return;
-
   const message = error instanceof Error ? error.stack ?? error.message : String(error);
   console.error(
     JSON.stringify({

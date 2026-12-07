@@ -873,6 +873,7 @@ test("crypto historical prices are fetched from CoinGecko", async () => {
   const previousCoinGeckoBaseUrl = env.coingeckoApiBaseUrl;
   const previousFetch = globalThis.fetch;
   clearCoinGeckoCachesForTests();
+  const daysAgo = (days: number) => Date.now() - days * 86_400_000;
   env.coingeckoApiKey = "demo-key";
   env.coingeckoApiBaseUrl = "https://api.coingecko.com/api/v3";
   globalThis.fetch = (async (input, init) => {
@@ -881,14 +882,14 @@ test("crypto historical prices are fetched from CoinGecko", async () => {
     return new Response(
       JSON.stringify({
         prices: [
-          [1787083200000, 18000],
-          [1787169600000, 18100],
-          [1787256000000, 18250]
+          [daysAgo(3), 18000],
+          [daysAgo(2), 18100],
+          [daysAgo(1), 18250]
         ],
         total_volumes: [
-          [1787083200000, 1200000000],
-          [1787169600000, 1300000000],
-          [1787256000000, 1400000000]
+          [daysAgo(3), 1200000000],
+          [daysAgo(2), 1300000000],
+          [daysAgo(1), 1400000000]
         ]
       }),
       { status: 200 }

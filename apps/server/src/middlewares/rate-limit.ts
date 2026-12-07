@@ -5,6 +5,7 @@ interface RateLimitOptions {
   windowMs: number;
   max: number;
   keyPrefix: string;
+  key?: (request: Parameters<RequestHandler>[0]) => string;
 }
 
 interface RateLimitEntry {
@@ -20,10 +21,10 @@ function getClientIp(request: Parameters<RequestHandler>[0]) {
   return request.ip || request.socket.remoteAddress || "unknown";
 }
 
-export function rateLimit({ windowMs, max, keyPrefix }: RateLimitOptions): RequestHandler {
+export function rateLimit({ windowMs, max, keyPrefix, key: resolveKey = getClientIp }: RateLimitOptions): RequestHandler {
   return (request, _response, next) => {
     const now = Date.now();
-    const key = `${keyPrefix}:${getClientIp(request)}`;
+    const key = `${keyPrefix}:${resolveKey(request)}`;
     const entry = buckets.get(key);
 
     if (!entry || now > entry.resetAt) {
