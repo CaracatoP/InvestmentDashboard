@@ -1,10 +1,7 @@
-import { RefreshCw, Search } from "lucide-react";
+import { ChevronDown, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/ui/PageHeader";
-import { EmptyState, MobileDataCard } from "../components/ui/Responsive";
-import { StatCard } from "../components/ui/StatCard";
-import { MoneyValue } from "../components/ui/ValueDisplay";
 import { refreshMarketData } from "../services/api";
 import { useInvestmentStore } from "../stores/useInvestmentStore";
 import type { Asset } from "../types/investments";
@@ -12,6 +9,8 @@ import { formatCurrency, formatPercentage, formatQuantity } from "../utils/forma
 
 const positionFilters = ["Com posicao", "Todos", "Sem posicao", "Com erro de cotacao"];
 const quoteStatusFilters = ["Todos", "Atualizada", "Fallback", "Indisponivel", "Erro"];
+import { EmptyState } from "../components/ui/Responsive";
+import { ProgressBar } from "../components/ui/ProgressBar";
 
 function hasPosition(asset: Asset) {
   return asset.hasPosition ?? asset.quantity > 0;
@@ -62,10 +61,7 @@ function quoteStatusMatches(asset: Asset, filter: string) {
   return true;
 }
 
-function quoteStatusClass(asset: Asset) {
-  if (hasValidPrice(asset)) return "text-accent";
-  return hasPosition(asset) ? "text-amber" : "text-muted";
-}
+const controlClass = "h-11 w-full min-w-0 rounded-lg border border-line bg-panel px-3 text-base text-ink outline-none transition focus:border-accent sm:text-sm";
 
 export function PortfolioPage() {
   const portfolio = useInvestmentStore((state) => state.portfolio);
@@ -86,7 +82,8 @@ export function PortfolioPage() {
 
   const summary = useMemo(() => {
     const invested = activePositions.reduce((total, asset) => total + asset.investedValue, 0);
-    const current = pricedPositions.reduce((total, asset) => total + (asset.currentValue ?? 0), 0);
+    // Posição sem cotação conta pelo custo, como no dashboard.
+    const current = activePositions.reduce((total, asset) => total + (hasValidPrice(asset) ? (asset.currentValue ?? 0) : asset.investedValue), 0);
     const profit = pricedPositions.reduce((total, asset) => total + (asset.unrealizedProfit ?? asset.profit ?? 0), 0);
 
     return {
@@ -154,242 +151,117 @@ export function PortfolioPage() {
   return (
     <div>
       <PageHeader
-        title="Controle completo dos ativos"
-        description="Pesos, rentabilidade, dividend yield, preco medio e exposicao por categoria em uma tabela filtravel."
+        title="Carteira"
+        description="Suas posições, o quanto cada uma pesa e o resultado sobre o preço médio."
+        actions={
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={isRefreshing}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm text-ink transition hover:border-accent/60 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />
+            {isRefreshing ? "Atualizando" : "Atualizar cotações"}
+          </button>
+        }
       />
 
-      <section className="portfolio-summary-grid stat-card-grid stat-card-grid--wide mb-4">
-        <StatCard label="Valor investido" value={formatCurrency(summary.invested)} detail="Posicoes ativas" icon={<RefreshCw size={18} />} tone="violet" />
-        <StatCard label="Valor atual" value={formatCurrency(summary.current)} detail="Somente cotacoes validas" icon={<RefreshCw size={18} />} />
-        <StatCard label="Lucro nao realizado" value={formatCurrency(summary.profit)} detail="Sem dividendos" icon={<RefreshCw size={18} />} tone={summary.profit < 0 ? "rose" : "green"} />
-        <StatCard label="Rentabilidade" value={formatPercentage(summary.profitability)} detail="Sobre valor investido" icon={<RefreshCw size={18} />} tone="blue" />
-        <StatCard label="Posicoes ativas" value={String(summary.activeCount)} detail={`${portfolio.assets.length} ativos cadastrados`} icon={<RefreshCw size={18} />} tone="amber" />
-        <StatCard label="Cotacoes indisponiveis" value={String(summary.unavailableCount)} detail="Requer refresh ou provider" icon={<RefreshCw size={18} />} tone={summary.unavailableCount > 0 ? "amber" : "green"} />
-      </section>
-
-      <section className="grid min-w-0 gap-4">
-        <div className="min-w-0 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4">
-          <div className="mb-4 flex flex-col gap-3">
-            <div className="portfolio-filters grid gap-3 lg:grid-cols-2">
-              <label className="relative min-w-0">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-                <input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  className="h-11 w-full rounded-lg border border-line bg-elevated pl-9 pr-3 text-base text-ink outline-none transition focus:border-accent sm:text-sm"
-                  placeholder="Buscar por nome ou ticker"
-                />
-              </label>
-              <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 w-full min-w-0 rounded-lg border border-line bg-elevated px-3 text-base text-ink outline-none transition focus:border-accent sm:text-sm">
-                {categories.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-              <select value={positionFilter} onChange={(event) => setPositionFilter(event.target.value)} className="h-11 w-full min-w-0 rounded-lg border border-line bg-elevated px-3 text-base text-ink outline-none transition focus:border-accent sm:text-sm">
-                {positionFilters.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-              <select value={quoteStatusFilter} onChange={(event) => setQuoteStatusFilter(event.target.value)} className="h-11 w-full min-w-0 rounded-lg border border-line bg-elevated px-3 text-base text-ink outline-none transition focus:border-accent sm:text-sm">
-                {quoteStatusFilters.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => void handleRefresh()}
-                disabled={isRefreshing}
-                className="inline-flex h-11 w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-4 text-sm text-ink transition hover:border-accent/60 disabled:cursor-not-allowed disabled:opacity-60"
-                aria-label="Atualizar cotacoes"
-              >
-                <RefreshCw size={16} className={`shrink-0 ${isRefreshing ? "animate-spin" : ""}`} />
-                {isRefreshing ? "Atualizando" : "Atualizar"}
-              </button>
-            </div>
-            <p className="text-xs text-muted">
-              {activePositions.length} posicoes ativas · {portfolio.assets.length} ativos cadastrados · ultima sincronizacao {lastPriceAt ? new Date(lastPriceAt).toLocaleString("pt-BR") : "indisponivel"}
-            </p>
-            {refreshFeedback ? <p className="text-xs text-muted">{refreshFeedback}</p> : null}
-          </div>
-
-          {filteredAssets.length === 0 ? (
-            <EmptyState>{emptyMessage}</EmptyState>
-          ) : (
-            <>
-              <div className="space-y-3 md:hidden">
-                {filteredAssets.map((asset) => {
-                  const quoteLabel = quoteStatusLabel(asset.priceStatus);
-                  const lastQuote = asset.lastPriceAt ? new Date(asset.lastPriceAt).toLocaleString("pt-BR") : "indisponivel";
-
-                  return (
-                    <MobileDataCard
-                      key={asset.ticker}
-                      title={
-                        <Link to={`/ativos/${asset.ticker}`} className="hover:text-accent">
-                          {asset.ticker}
-                        </Link>
-                      }
-                      subtitle={asset.name}
-                      badge={<span className={quoteStatusClass(asset)}>{quoteLabel}</span>}
-                    >
-                      <div className="mobile-metric-grid text-sm">
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Categoria</p>
-                          <p className="break-words font-medium text-ink">{asset.categoryLabel ?? asset.category}</p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Quantidade</p>
-                          <p className="font-medium text-ink">{formatQuantity(asset.quantity)}</p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Preco medio</p>
-                          <p className="min-w-0 font-medium text-ink">
-                            <MoneyValue value={formatCurrency(asset.averagePrice)} />
-                          </p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Preco atual</p>
-                          <p className="min-w-0 font-medium text-ink">
-                            <MoneyValue value={hasValidPrice(asset) ? formatCurrency(asset.currentPrice ?? 0) : "Indisponivel"} />
-                          </p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Investido</p>
-                          <p className="min-w-0 font-medium text-ink">
-                            <MoneyValue value={formatCurrency(asset.totalInvested ?? asset.investedValue)} />
-                          </p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Valor atual</p>
-                          <p className="min-w-0 font-medium text-ink">
-                            <MoneyValue value={formatNullableCurrency(asset.currentValue)} />
-                          </p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Lucro</p>
-                          <p className={`min-w-0 font-medium ${metricClass(asset.unrealizedProfit ?? asset.profit)}`}>
-                            <MoneyValue value={formatNullableCurrency(asset.unrealizedProfit ?? asset.profit)} />
-                          </p>
-                        </div>
-                        <div className="rounded-lg bg-elevated px-3 py-2">
-                          <p className="text-xs text-muted">Rentabilidade</p>
-                          <p className={`font-medium ${metricClass(asset.profitabilityPercent ?? asset.returnPercentage)}`}>
-                            {formatNullablePercentage(asset.profitabilityPercent ?? asset.returnPercentage)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <details className="mt-3 rounded-lg bg-elevated px-3 py-2 text-sm">
-                        <summary className="min-h-11 cursor-pointer list-none py-2 text-ink">Detalhes do ativo</summary>
-                        <div className="grid gap-2 border-t border-line pt-3 text-muted">
-                          <p className="flex justify-between gap-3">
-                            <span>Dividend Yield</span>
-                            <span className="text-ink">{formatPercentage(asset.dividendYield)}</span>
-                          </p>
-                          <p className="flex justify-between gap-3">
-                            <span>Yield on Cost</span>
-                            <span className="text-ink">{formatPercentage(asset.yieldOnCost ?? 0)}</span>
-                          </p>
-                          <p className="flex justify-between gap-3">
-                            <span>Dividendos</span>
-                            <span className="min-w-0 text-right text-ink">
-                              <MoneyValue value={formatCurrency(asset.dividendsReceived)} />
-                            </span>
-                          </p>
-                          <p className="flex justify-between gap-3">
-                            <span>Peso</span>
-                            <span className="text-ink">{formatPercentage(asset.weightPercent ?? asset.portfolioWeight)}</span>
-                          </p>
-                          <p className="flex justify-between gap-3">
-                            <span>Ultima cotacao</span>
-                            <span className="text-right text-ink">{lastQuote}</span>
-                          </p>
-                        </div>
-                      </details>
-
-                      <Link to={`/ativos/${asset.ticker}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-line bg-elevated px-3 text-sm text-ink transition hover:border-accent/50">
-                        Abrir detalhes
-                      </Link>
-                    </MobileDataCard>
-                  );
-                })}
-              </div>
-              <div className="scrollbar-thin portfolio-table-scroll hidden max-h-[680px] overflow-auto md:block">
-              <table className="portfolio-table w-full min-w-[1480px] text-left text-sm">
-                <thead className="sticky top-0 z-10 bg-panel text-xs uppercase tracking-[0.14em] text-muted shadow-[0_1px_0_0_rgb(var(--color-line))]">
-                  <tr>
-                    <th className="sticky left-0 z-20 min-w-[190px] bg-panel px-4 py-4 font-medium">Ativo</th>
-                    <th className="min-w-[130px] px-4 py-4 font-medium">Categoria</th>
-                    <th className="min-w-[100px] px-4 py-4 text-center font-medium">Quantidade</th>
-                    <th className="min-w-[130px] px-4 py-4 text-right font-medium">Preco medio</th>
-                    <th className="min-w-[150px] px-4 py-4 text-right font-medium">Preco atual</th>
-                    <th className="min-w-[140px] px-4 py-4 text-right font-medium">Investido</th>
-                    <th className="min-w-[140px] px-4 py-4 text-right font-medium">Valor atual</th>
-                    <th className="min-w-[140px] px-4 py-4 text-right font-medium">Lucro</th>
-                    <th className="min-w-[120px] px-4 py-4 text-right font-medium">Rent.</th>
-                    <th className="min-w-[95px] px-4 py-4 text-right font-medium">DY</th>
-                    <th className="min-w-[125px] px-4 py-4 text-right font-medium">Yield on Cost</th>
-                    <th className="min-w-[140px] px-4 py-4 text-right font-medium">Dividendos</th>
-                    <th className="min-w-[95px] px-4 py-4 text-right font-medium">Peso</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAssets.map((asset) => (
-                    <tr key={asset.ticker} className="text-muted transition hover:bg-elevated/30">
-                      <td className="sticky left-0 border-b border-line/70 bg-panel px-4 py-5 shadow-[1px_0_0_0_rgb(var(--color-line))]">
-                        <Link to={`/ativos/${asset.ticker}`} className="font-medium text-ink hover:text-accent">
-                          {asset.ticker}
-                        </Link>
-                        <p className="text-xs text-muted">{asset.name}</p>
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5">{asset.categoryLabel ?? asset.category}</td>
-                      <td className="border-b border-line/70 px-4 py-5 text-center tabular-nums">{formatQuantity(asset.quantity)}</td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right font-medium text-ink">
-                        <MoneyValue value={formatCurrency(asset.averagePrice)} size="table" />
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right">
-                        {hasValidPrice(asset) ? (
-                          <div className="flex flex-col items-end gap-1">
-                            <p className="font-semibold text-ink">
-                              <MoneyValue value={formatCurrency(asset.currentPrice ?? 0)} size="table" />
-                            </p>
-                            <p className="whitespace-nowrap text-[0.68rem] uppercase tracking-[0.08em] text-muted">
-                              {asset.priceSource ? asset.priceSource.toUpperCase() : quoteStatusLabel(asset.priceStatus)}
-                              {asset.lastPriceAt ? ` • ${new Date(asset.lastPriceAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}
-                            </p>
-                          </div>
-                        ) : (
-                          <span className={hasPosition(asset) ? "text-amber" : "text-muted"}>Indisponivel</span>
-                        )}
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right font-medium text-ink">
-                        <MoneyValue value={formatCurrency(asset.totalInvested ?? asset.investedValue)} size="table" />
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right font-medium text-ink">
-                        <MoneyValue value={formatNullableCurrency(asset.currentValue)} size="table" />
-                      </td>
-                      <td className={`border-b border-line/70 px-4 py-5 text-right font-medium ${metricClass(asset.unrealizedProfit ?? asset.profit)}`}>
-                        <MoneyValue value={formatNullableCurrency(asset.unrealizedProfit ?? asset.profit)} size="table" />
-                      </td>
-                      <td className={`border-b border-line/70 px-4 py-5 text-right tabular-nums ${metricClass(asset.profitabilityPercent ?? asset.returnPercentage)}`}>
-                        {formatNullablePercentage(asset.profitabilityPercent ?? asset.returnPercentage)}
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right tabular-nums">{formatPercentage(asset.dividendYield)}</td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right tabular-nums">{formatPercentage(asset.yieldOnCost ?? 0)}</td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right font-medium text-ink">
-                        <MoneyValue value={formatCurrency(asset.dividendsReceived)} size="table" />
-                      </td>
-                      <td className="border-b border-line/70 px-4 py-5 text-right tabular-nums">{formatPercentage(asset.weightPercent ?? asset.portfolioWeight)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              </div>
-            </>
-          )}
+      <section className="mb-4 grid gap-x-8 gap-y-4 rounded-xl border border-line bg-panel p-5 shadow-soft sm:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p className="text-sm text-muted">Valor atual</p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-ink">{formatCurrency(summary.current)}</p>
+          <p className="mt-1 text-xs text-muted">{summary.activeCount} posições ativas</p>
         </div>
-
+        <div>
+          <p className="text-sm text-muted">Investido</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-ink">{formatCurrency(summary.invested)}</p>
+        </div>
+        <div>
+          <p className="text-sm text-muted">Resultado sem dividendos</p>
+          <p className={`mt-1 text-xl font-semibold tabular-nums ${metricClass(summary.profit)}`}>{formatCurrency(summary.profit)}</p>
+          <p className="mt-1 text-xs text-muted">{formatPercentage(summary.profitability)}</p>
+        </div>
       </section>
+
+      <div className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_12rem]">
+        <label className="relative min-w-0">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} className={`${controlClass} pl-9`} placeholder="Buscar por nome ou ticker" aria-label="Buscar por nome ou ticker" />
+        </label>
+        <select value={category} onChange={(event) => setCategory(event.target.value)} className={controlClass} aria-label="Categoria">
+          {categories.map((item) => <option key={item}>{item}</option>)}
+        </select>
+        <select value={positionFilter} onChange={(event) => setPositionFilter(event.target.value)} className={controlClass} aria-label="Posição">
+          {positionFilters.map((item) => <option key={item}>{item}</option>)}
+        </select>
+        <select value={quoteStatusFilter} onChange={(event) => setQuoteStatusFilter(event.target.value)} className={controlClass} aria-label="Situação da cotação">
+          {quoteStatusFilters.map((item) => <option key={item}>{item}</option>)}
+        </select>
+      </div>
+      <p className="mb-3 text-xs text-muted" aria-live="polite">
+        {refreshFeedback || `Última cotação: ${lastPriceAt ? new Date(lastPriceAt).toLocaleString("pt-BR") : "indisponível"}`}
+        {summary.unavailableCount > 0 ? ` · ${summary.unavailableCount} sem cotação (contadas pelo custo)` : ""}
+      </p>
+
+      {filteredAssets.length === 0 ? (
+        <EmptyState>{emptyMessage}</EmptyState>
+      ) : (
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel shadow-soft">
+          {filteredAssets.map((asset) => {
+            const weight = asset.weightPercent ?? asset.portfolioWeight;
+            const priced = hasValidPrice(asset);
+            const details: Array<[string, string]> = [
+              ["Preço atual", priced ? formatCurrency(asset.currentPrice ?? 0) : "Indisponível"],
+              ["Investido", formatCurrency(asset.totalInvested ?? asset.investedValue)],
+              ["Dividendos", formatCurrency(asset.dividendsReceived)],
+              ["Dividend yield", formatPercentage(asset.dividendYield)],
+              ["Yield on cost", formatPercentage(asset.yieldOnCost ?? 0)],
+              ["Cotação", quoteStatusLabel(asset.priceStatus)]
+            ];
+
+            return (
+              <li key={asset.ticker}>
+                <details className="group">
+                  <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 px-4 py-4 transition hover:bg-elevated/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_9rem_auto]">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-ink">{asset.ticker}</p>
+                      <p className="truncate text-xs text-muted">{formatQuantity(asset.quantity)} × {formatCurrency(asset.averagePrice)}</p>
+                    </div>
+                    <div className="hidden min-w-0 sm:block">
+                      <div className="mb-1 flex justify-between gap-2 text-xs text-muted">
+                        <span className="truncate">{asset.categoryLabel ?? asset.category}</span>
+                        <span className="tabular-nums">{formatPercentage(weight)}</span>
+                      </div>
+                      <ProgressBar value={weight} tone="blue" />
+                    </div>
+                    <div className="text-right tabular-nums">
+                      <p className="font-medium text-ink">{formatCurrency(priced ? (asset.currentValue ?? 0) : asset.investedValue)}</p>
+                      <p className={`text-xs ${priced ? metricClass(asset.unrealizedProfit ?? asset.profit) : "text-amber"}`}>
+                        {priced ? `${formatNullableCurrency(asset.unrealizedProfit ?? asset.profit)} (${formatNullablePercentage(asset.profitabilityPercent ?? asset.returnPercentage)})` : "sem cotação"}
+                      </p>
+                    </div>
+                    <ChevronDown size={16} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t border-line bg-elevated/30 px-4 py-4">
+                    <p className="mb-3 text-sm text-muted">{asset.name} · {asset.categoryLabel ?? asset.category} · peso {formatPercentage(weight)}</p>
+                    <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+                      {details.map(([label, value]) => (
+                        <div key={label}>
+                          <dt className="text-xs text-muted">{label}</dt>
+                          <dd className="font-medium tabular-nums text-ink">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <Link to={`/ativos/${asset.ticker}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+                      Abrir {asset.ticker}
+                    </Link>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

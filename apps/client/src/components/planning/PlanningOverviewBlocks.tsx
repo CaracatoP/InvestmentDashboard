@@ -142,10 +142,6 @@ export function ContributionGoalSummary({ overview, hasConfiguredIncome }: Plann
         <PanelRow label="Faltam" value={formatCents(overview.summary.contributionGoalRemainingInCents)} tone={overview.summary.contributionGoalRemainingInCents > 0 ? "text-amber" : "text-accent"} />
         <PanelRow label="Disponivel para investir" value={unavailable(hasConfiguredIncome, formatCents(overview.summary.availableToInvestInCents))} />
       </div>
-      <Link to="/investimentos/aportes" className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        <Target size={16} />
-        Ver aportes
-      </Link>
     </article>
   );
 }
@@ -174,10 +170,6 @@ export function PlanningSmartSummary({ alerts, insights, hasConfiguredIncome }: 
           </p>
         )}
       </div>
-      <Link to="/planejamento-mensal/analises" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        <BarChart3 size={16} />
-        Ver todas as analises
-      </Link>
     </article>
   );
 }

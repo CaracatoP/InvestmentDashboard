@@ -24,11 +24,8 @@ const PlanningBudgetPage = lazy(() => import("../pages/planning/PlanningBudgetPa
 const PlanningExpensesPage = lazy(() => import("../pages/planning/PlanningExpensesPage"));
 const PlanningCalendarPage = lazy(() => import("../pages/planning/PlanningCalendarPage"));
 const PlanningGoalsPage = lazy(() => import("../pages/planning/PlanningGoalsPage"));
-const PlanningAnalyticsPage = lazy(() => import("../pages/planning/PlanningAnalyticsPage"));
-const PlanningCategoryAnalyticsPage = lazy(() => import("../pages/planning/PlanningCategoryAnalyticsPage"));
 const InvestmentsOverviewPage = lazy(() => import("../pages/investments/InvestmentsOverviewPage"));
 const InvestmentPortfolioPage = lazy(() => import("../pages/investments/InvestmentPortfolioPage"));
-const InvestmentContributionsPage = lazy(() => import("../pages/investments/InvestmentContributionsPage"));
 const InvestmentDividendsPage = lazy(() => import("../pages/investments/InvestmentDividendsPage"));
 const InvestmentContributionGoalsPage = lazy(() => import("../pages/investments/InvestmentContributionGoalsPage"));
 
@@ -52,7 +49,7 @@ export const router = createBrowserRouter([
       { index: true, element: lazyPage(<DashboardPage />) },
       { path: "investimentos", element: lazyPage(<InvestmentsOverviewPage />) },
       { path: "investimentos/carteira", element: lazyPage(<InvestmentPortfolioPage />) },
-      { path: "investimentos/aportes", element: lazyPage(<InvestmentContributionsPage />) },
+      { path: "investimentos/aportes", element: <Navigate to="/investimentos" replace /> },
       { path: "investimentos/dividendos", element: lazyPage(<InvestmentDividendsPage />) },
       { path: "investimentos/metas", element: lazyPage(<InvestmentContributionGoalsPage />) },
       { path: "carteira", element: lazyPage(<PortfolioPage />) },
@@ -66,8 +63,8 @@ export const router = createBrowserRouter([
       { path: "planejamento-mensal/gastos", element: lazyPage(<PlanningExpensesPage />) },
       { path: "planejamento-mensal/calendario", element: lazyPage(<PlanningCalendarPage />) },
       { path: "planejamento-mensal/objetivos", element: lazyPage(<PlanningGoalsPage />) },
-      { path: "planejamento-mensal/analises", element: lazyPage(<PlanningAnalyticsPage />) },
-      { path: "planejamento-mensal/analises/categoria/:categoryId", element: lazyPage(<PlanningCategoryAnalyticsPage />) },
+      { path: "planejamento-mensal/analises", element: <Navigate to="/planejamento-mensal" replace /> },
+      { path: "planejamento-mensal/analises/categoria/:categoryId", element: <Navigate to="/planejamento-mensal" replace /> },
       { path: "caixinhas", element: lazyPage(<CashBoxesPage />) },
       { path: "metas", element: lazyPage(<GoalsPage />) },
       { path: "projecoes", element: lazyPage(<ProjectionsPage />) },

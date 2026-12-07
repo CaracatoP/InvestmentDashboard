@@ -1,5 +1,5 @@
 import type { PlanningView } from "./PlanningWorkspace";
-import { AlertTriangle,Bell,CalendarDays,CheckCircle2,Loader2,MoreHorizontal } from "lucide-react";
+import { AlertTriangle,Bell,CalendarDays,CheckCircle2,Loader2,MoreHorizontal,BookOpen,Car,Gamepad2,Heart,Home,Repeat,Tag,TrendingUp,Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MoneyValue } from "../ui/ValueDisplay";
 import type {
@@ -104,15 +104,15 @@ export type IncomeEntryCompletionForm = {
 export type CalendarEvent = MonthlyPlanningOverview["calendarDays"][number]["events"][number];
 
 export const categoryIcons = [
-  { value: "home", label: "ðŸ  Moradia" },
-  { value: "utensils", label: "ðŸ½ï¸ Alimentacao" },
-  { value: "car", label: "ðŸš— Transporte" },
-  { value: "smile", label: "ðŸŽ® Lazer" },
-  { value: "trending-up", label: "ðŸ“ˆ Investimentos" },
-  { value: "heart", label: "â¤ï¸ Saude" },
-  { value: "repeat", label: "ðŸ” Assinaturas" },
-  { value: "book-open", label: "ðŸ“š Educacao" },
-  { value: "tag", label: "ðŸ·ï¸ Outros" }
+  { value: "home", label: "Moradia", Icon: Home },
+  { value: "utensils", label: "Alimentação", Icon: Utensils },
+  { value: "car", label: "Transporte", Icon: Car },
+  { value: "smile", label: "Lazer", Icon: Gamepad2 },
+  { value: "trending-up", label: "Investimentos", Icon: TrendingUp },
+  { value: "heart", label: "Saúde", Icon: Heart },
+  { value: "repeat", label: "Assinaturas", Icon: Repeat },
+  { value: "book-open", label: "Educação", Icon: BookOpen },
+  { value: "tag", label: "Outros", Icon: Tag }
 ];
 
 export const categoryColors = ["#22c55e", "#38bdf8", "#a78bfa", "#f59e0b", "#fb7185", "#14b8a6", "#3b82f6", "#8b9491"];
@@ -315,8 +315,9 @@ export function formatNumberInput(value?: number | null, decimals = 2) {
   return Number(value).toFixed(decimals);
 }
 
-export function iconLabel(icon: string) {
-  return categoryIcons.find((item) => item.value === icon)?.label.split(" ")[0] ?? "ðŸ·ï¸";
+export function categoryIcon(icon: string) {
+  const Icon = categoryIcons.find((item) => item.value === icon)?.Icon ?? Tag;
+  return <Icon size={20} aria-hidden="true" />;
 }
 
 export function slugify(value: string) {

@@ -40,7 +40,7 @@ formatCompletedAt,
 getExpenseDueState,
 matchesExpenseStatusFilter,type ExpenseStatusFilter
 } from "./planning-expense-utils";
-import { type CategoryForm,type ExpenseForm,type GoalForm,type ExpenseCompletionForm,type IncomeEntryForm,type IncomeEntryCompletionForm,type CalendarEvent,categoryIcons,categoryColors,statusLabels,incomeCategoryOptions,expenseStatusFilters,recurrenceFrequencyLabels,comparisonRangeOptions,alertToneClass,eventToneClass,eventTypeLabels,planningPageHeaders,pad,getLocalDateTimeFields,isFutureExpense,formatLocalDate,formatMonthLabel,shiftMonth,daysInMonth,formatMoneyInput,formatOptionalMoneyInput,createExpenseIdempotencyKey,isInvestmentCategory,iconLabel,slugify,categoryFormFromRecord,expenseFormFromRecord,incomeEntryFormFromRecord,goalFormFromRecord,expenseCompletionFormFromRecord,incomeEntryCompletionFormFromRecord,stateTone,allocationTone,formatOptionalPercentage,formatIncomePercentage,budgetDistributionBalanceText,budgetDistributionAmountText,centsToChartValue,formatComparisonValue,variationTone,normalizePaymentMethodLabel,ExpenseListItem,canMarkIncomeEntryAsReceived,IncomeEntryListItem } from "./planning-workspace-parts";
+import { type CategoryForm,type ExpenseForm,type GoalForm,type ExpenseCompletionForm,type IncomeEntryForm,type IncomeEntryCompletionForm,type CalendarEvent,categoryIcons,categoryColors,statusLabels,incomeCategoryOptions,expenseStatusFilters,recurrenceFrequencyLabels,comparisonRangeOptions,alertToneClass,eventToneClass,eventTypeLabels,planningPageHeaders,pad,getLocalDateTimeFields,isFutureExpense,formatLocalDate,formatMonthLabel,shiftMonth,daysInMonth,formatMoneyInput,formatOptionalMoneyInput,createExpenseIdempotencyKey,isInvestmentCategory,categoryIcon,slugify,categoryFormFromRecord,expenseFormFromRecord,incomeEntryFormFromRecord,goalFormFromRecord,expenseCompletionFormFromRecord,incomeEntryCompletionFormFromRecord,stateTone,allocationTone,formatOptionalPercentage,formatIncomePercentage,budgetDistributionBalanceText,budgetDistributionAmountText,centsToChartValue,formatComparisonValue,variationTone,normalizePaymentMethodLabel,ExpenseListItem,canMarkIncomeEntryAsReceived,IncomeEntryListItem } from "./planning-workspace-parts";
 
 export type PlanningView = "overview" | "budget" | "expenses" | "calendar" | "goals" | "analytics";
 
@@ -1051,7 +1051,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-lg" style={{ background: `${category.color}22`, color: category.color }}>
-                        {iconLabel(category.icon)}
+                        {categoryIcon(category.icon)}
                       </div>
                       <div className="min-w-0">
                         <button type="button" onClick={() => setCategoryDetails(category)} className="truncate text-left font-semibold text-ink outline-none transition hover:text-accent focus-visible:text-accent" aria-label={`Abrir dashboard do setor ${category.name}`}>{category.name}</button>
@@ -1127,7 +1127,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                   <div key={comparison.label} className="grid gap-2 rounded-lg bg-elevated px-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
                     <span className="font-medium text-ink">{comparison.label}</span>
                     <span className="text-muted">{formatComparisonValue(comparison.previousInCents, comparison.valueType)} â†’ {formatComparisonValue(comparison.currentInCents, comparison.valueType)}</span>
-                    <span className={variationTone(comparison.variationPercent)}>{comparison.variationPercent > 0 ? "â–²" : comparison.variationPercent < 0 ? "â–¼" : "â€¢"} {formatPercentage(Math.abs(comparison.variationPercent))}</span>
+                    <span className={variationTone(comparison.variationPercent)}>{comparison.variationPercent > 0 ? "▲" : comparison.variationPercent < 0 ? "▼" : "•"} {formatPercentage(Math.abs(comparison.variationPercent))}</span>
                   </div>
                 )) : <p className="rounded-lg bg-elevated px-3 py-3 text-sm text-muted">Sem mes anterior configurado para comparar.</p>}
               </div>
