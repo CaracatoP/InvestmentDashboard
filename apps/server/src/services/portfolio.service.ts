@@ -913,7 +913,8 @@ export async function getDashboard() {
   const recommendation = toLegacyRecommendation(allocationSummary);
   const portfolioPositions = portfolioAssets.filter((asset) => asset.hasPosition);
   const marketInvestedCapital = sum(portfolioPositions.map((asset) => asset.investedValue));
-  const marketAssetsValue = sum(portfolioPositions.map((asset) => safeNumber(asset.currentValue)));
+  // Without a quote a position counts at cost, so a provider outage never shows as a loss.
+  const marketAssetsValue = sum(portfolioPositions.map((asset) => asset.currentValue ?? asset.investedValue));
   const cashBoxStats = cashBoxes.map(calculateCashBoxTotals);
   const cashboxesBalance = sum(cashBoxStats.map((cashBox) => cashBox.currentBalance));
   const cashboxesNetContributions = sum(cashBoxStats.map((cashBox) => cashBox.totalContributions - cashBox.totalWithdrawals));
