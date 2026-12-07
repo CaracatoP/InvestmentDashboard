@@ -305,4 +305,4 @@ export function ConfirmDelete({
 }
 
 export const fieldClass = "min-h-11 w-full rounded-lg border border-line bg-canvas/60 px-3 text-base text-ink outline-none transition-colors placeholder:text-muted/60 hover:border-muted/40 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
-export const areaClass = "min-h-24 w-full rounded-lg border border-line bg-canvas/60 px-3 py-2 text-base text-ink outline-none transition-colors placeholder:text-muted/60 hover:border-muted/40 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+export const areaClass = "min-h-24 w-full resize-y rounded-lg border border-line bg-canvas/60 px-3 py-2 text-base text-ink outline-none transition-colors placeholder:text-muted/60 hover:border-muted/40 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";

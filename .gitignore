@@ -9,3 +9,5 @@ coverage
 .agents
 .codex-artifacts
 .codex-runtime
+
+.codex-artifacts/

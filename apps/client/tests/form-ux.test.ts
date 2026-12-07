@@ -40,7 +40,7 @@ test("operations form starts numeric fields empty and exposes descriptive labels
 });
 
 test("planning workspace no longer boots key money inputs with artificial zero values", () => {
-  const source = readSource("src/components/planning/PlanningWorkspace.tsx");
+  const source = readSource("src/components/planning/PlanningWorkspace.tsx") + readSource("src/components/planning/planning-workspace-parts.tsx");
 
   assert.match(source, /const \[incomeInput, setIncomeInput\] = useState\(""\);/);
   assert.match(source, /const \[monthlyContributionGoalInput, setMonthlyContributionGoalInput\] = useState\(""\);/);

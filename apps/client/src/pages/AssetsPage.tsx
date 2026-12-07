@@ -41,10 +41,19 @@ export function AssetsPage() {
   const [isCryptoSearching, setIsCryptoSearching] = useState(false);
   const [cryptoSearchError, setCryptoSearchError] = useState("");
 
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
   const isCryptoCategory = form.category === "CRIPTO";
 
   async function loadAssets() {
-    setAssets(sortAssets(await assetRecordsApi.list()));
+    try {
+      setAssets(sortAssets(await assetRecordsApi.list()));
+      setLoadError("");
+    } catch {
+      setLoadError("Não foi possível carregar os ativos.");
+    }
   }
 
   useEffect(() => {
@@ -111,6 +120,7 @@ export function AssetsPage() {
   }
 
   function openCreate() {
+    setActionError("");
     setEditing(null);
     setForm(emptyAsset);
     resetCryptoSearch();
@@ -118,6 +128,7 @@ export function AssetsPage() {
   }
 
   function openEdit(asset: AssetRecord) {
+    setActionError("");
     setEditing(asset);
     setForm({
       ...asset,
@@ -180,27 +191,46 @@ export function AssetsPage() {
       coingeckoId: form.coingeckoId?.trim().toLowerCase(),
       currency: isCryptoCategory ? "BRL" : form.currency.toUpperCase()
     };
-    const saved = editing?.id || editing?.ticker
-      ? await assetRecordsApi.update(editing.id ?? editing.ticker, payload)
-      : await assetRecordsApi.create(payload);
+    setIsSaving(true);
+    setActionError("");
+    try {
+      const saved = editing?.id || editing?.ticker
+        ? await assetRecordsApi.update(editing.id ?? editing.ticker, payload)
+        : await assetRecordsApi.create(payload);
 
-    setAssets((current) => sortAssets([...current.filter((asset) => assetIdentity(asset) !== assetIdentity(saved)), saved]));
-    setEditing(null);
-    setForm(emptyAsset);
-    resetCryptoSearch();
-    setIsModalOpen(false);
+      setAssets((current) => sortAssets([...current.filter((asset) => assetIdentity(asset) !== assetIdentity(saved)), saved]));
+      setEditing(null);
+      setForm(emptyAsset);
+      resetCryptoSearch();
+      setIsModalOpen(false);
+    } catch {
+      setActionError("Não foi possível salvar o ativo. Confira os dados e tente novamente.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   async function confirmDelete() {
     if (!deleteTarget) return;
-    await assetRecordsApi.remove(deleteTarget.id ?? deleteTarget.ticker);
-    setAssets((current) => current.filter((asset) => assetIdentity(asset) !== assetIdentity(deleteTarget)));
+    try {
+      await assetRecordsApi.remove(deleteTarget.id ?? deleteTarget.ticker);
+      setAssets((current) => current.filter((asset) => assetIdentity(asset) !== assetIdentity(deleteTarget)));
+      setLoadError("");
+    } catch {
+      setLoadError(`Não foi possível excluir ${deleteTarget.ticker}. Tente novamente.`);
+    }
     setDeleteTarget(null);
   }
 
   return (
     <div>
       <PageHeader title="Gerenciar ativos" description="Cadastre e mantenha os ativos usados nos calculos da carteira." />
+      {loadError ? (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose/40 px-4 py-3 text-sm text-rose">
+          {loadError}
+          <button type="button" onClick={() => void loadAssets()} className="min-h-11 rounded-lg border border-line px-4 text-ink hover:bg-elevated">Recarregar</button>
+        </div>
+      ) : null}
       <ManagementToolbar
         search={search}
         onSearchChange={setSearch}
@@ -331,8 +361,10 @@ export function AssetsPage() {
           resetCryptoSearch();
           setIsModalOpen(false);
         }}
+        submitDisabled={isSaving}
         onSubmit={handleSubmit}
       >
+        {actionError ? <p role="alert" className="text-sm text-rose">{actionError}</p> : null}
         <ManagementField label="Categoria do ativo" required>
           <select
             value={form.category}
