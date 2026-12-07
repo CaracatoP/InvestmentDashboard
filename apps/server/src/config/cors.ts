@@ -3,13 +3,14 @@ import { env } from "./env";
 import { HttpError } from "../utils/http-error";
 
 const localOrigins = ["http://localhost:5173", "http://localhost:5174"];
+const productionOrigins = ["https://investhub.taplink.tech"];
 
 export function normalizeOrigin(origin: string) {
   return origin.trim().replace(/\/+$/, "");
 }
 
 export function buildAllowedOrigins(frontendUrl = env.frontendUrl, frontendUrls = env.frontendUrls) {
-  return Array.from(new Set([...localOrigins, frontendUrl, ...frontendUrls].filter(Boolean).map(normalizeOrigin)));
+  return Array.from(new Set([...localOrigins, ...productionOrigins, frontendUrl, ...frontendUrls].filter(Boolean).map(normalizeOrigin)));
 }
 
 export function isOriginAllowed(origin: string | undefined, allowedOrigins = buildAllowedOrigins()) {
