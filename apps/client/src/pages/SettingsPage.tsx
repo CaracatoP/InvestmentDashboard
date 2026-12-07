@@ -1,20 +1,17 @@
-import { Bot, Check, Download, FileDown, Lock, LogOut, RefreshCw, Save, SlidersHorizontal, Smartphone, Users, XCircle } from "lucide-react";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { Check, Download, FileDown, Lock, LogOut, Save, Smartphone, UserRound, Users, XCircle } from "lucide-react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { ConfirmDelete } from "../components/ui/Management";
 import { PageHeader } from "../components/ui/PageHeader";
-import { ProgressBar } from "../components/ui/ProgressBar";
 import { INVEST_HUB_WHATSAPP_URL } from "../constants/external-links";
-import { useWorkspaceInvalidation } from "../hooks/useWorkspaceInvalidation";
-import { adminUsersApi, fetchAiHealth, integrationsApi, updateAllocations, updateSettingsProfile } from "../services/api";
+import { adminUsersApi, integrationsApi, updateSettingsProfile } from "../services/api";
 import { useInvestmentStore } from "../stores/useInvestmentStore";
 import { applyThemePreference, normalizeThemePreference } from "../theme/app-theme";
-import type { AiHealth } from "../types/ai";
 import type { AuthUser, WhatsAppIntegrationStatus, WhatsAppLinkCreated } from "../types/auth";
 import type { SettingsResponse } from "../types/investments";
 import { setCurrencyPreference } from "../utils/formatters";
-import { exportCsv, exportJson, formatPercentage } from "../utils/formatters";
+import { exportCsv, exportJson } from "../utils/formatters";
 
 type ProfileForm = {
   name: string;
@@ -28,7 +25,28 @@ const defaultProfileForm: ProfileForm = {
   currency: "BRL"
 };
 
-const fieldClass = "w-full rounded-lg border border-line bg-elevated px-3 py-2 text-sm text-ink outline-none transition focus:border-accent";
+const fieldClass = "min-h-11 w-full rounded-lg border border-line bg-elevated px-3 py-2 text-sm text-ink outline-none transition focus:border-accent";
+
+const sections = [
+  { key: "perfil", label: "Perfil e aparência", icon: UserRound },
+  { key: "seguranca", label: "Segurança", icon: Lock },
+  { key: "whatsapp", label: "WhatsApp", icon: Smartphone },
+  { key: "dados", label: "Backup e exportação", icon: Download },
+  { key: "usuarios", label: "Usuários", icon: Users }
+] as const;
+type SectionKey = (typeof sections)[number]["key"];
+
+function Panel({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-panel shadow-soft">
+      <header className="border-b border-line px-5 py-4">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <p className="mt-1 text-sm text-muted">{description}</p>
+      </header>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
 
 const userStatusGroups: Array<{ status: AuthUser["status"]; label: string }> = [
   { status: "pending_approval", label: "Pendentes" },
@@ -65,12 +83,10 @@ export function SettingsPage() {
   const portfolio = useInvestmentStore((state) => state.portfolio);
   const setSettings = useInvestmentStore((state) => state.setSettings);
   const { user, changePassword, logout } = useAuth();
-  const [allocations, setAllocations] = useState<SettingsResponse["allocations"]>([]);
   const [profileForm, setProfileForm] = useState<ProfileForm>(defaultProfileForm);
   const [profileFeedback, setProfileFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [aiHealth, setAiHealth] = useState<AiHealth | null>(null);
-  const [isCheckingAi, setIsCheckingAi] = useState(false);
+  const [section, setSection] = useState<SectionKey>("perfil");
   const [passwordForm, setPasswordForm] = useState({ currentPassword: "", password: "", confirmPassword: "" });
   const [passwordFeedback, setPasswordFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -84,10 +100,6 @@ export function SettingsPage() {
   const [isDisconnectWhatsAppConfirmOpen, setIsDisconnectWhatsAppConfirmOpen] = useState(false);
 
   useEffect(() => {
-    setAllocations(settings?.allocations ?? []);
-  }, [settings?.allocations]);
-
-  useEffect(() => {
     if (!settings?.profile) return;
     setProfileForm({
       name: settings.profile.name || defaultProfileForm.name,
@@ -95,21 +107,6 @@ export function SettingsPage() {
       currency: settings.profile.currency || defaultProfileForm.currency
     });
   }, [settings?.profile]);
-
-  async function loadAiHealth() {
-    setIsCheckingAi(true);
-    try {
-      setAiHealth(await fetchAiHealth());
-    } finally {
-      setIsCheckingAi(false);
-    }
-  }
-
-  useEffect(() => {
-    void loadAiHealth();
-  }, []);
-
-  useWorkspaceInvalidation(["ai"], () => loadAiHealth());
 
   async function loadAdminUsers() {
     if (user?.role !== "admin") return;
@@ -138,7 +135,6 @@ export function SettingsPage() {
     void loadWhatsAppStatus();
   }, []);
 
-  const allocationTotal = useMemo(() => allocations.reduce((total, item) => total + item.targetPercentage, 0), [allocations]);
   const isProfileDirty = useMemo(() => {
     const profile = settings?.profile;
     if (!profile) return false;
@@ -286,16 +282,6 @@ export function SettingsPage() {
     }
   }
 
-  async function handleSave() {
-    await updateAllocations(allocations);
-  }
-
-  function updateAllocation(category: string, value: number) {
-    setAllocations((current) =>
-      current.map((item) => (item.category === category ? { ...item, targetPercentage: value } : item))
-    );
-  }
-
   function exportPortfolioCsv() {
     exportCsv(
       "carteira.csv",
@@ -316,16 +302,27 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Preferencias, alocacao e portabilidade"
-        description="Tema, moeda, carteira ideal, backup local e exportacoes para analise externa."
-      />
+      <PageHeader title="Configurações" description="Sua conta e seus dados." />
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <nav aria-label="Seções das configurações" className="scrollbar-thin flex gap-1 overflow-x-auto lg:sticky lg:top-24 lg:flex-col">
+          {sections.filter((item) => item.key !== "usuarios" || user?.role === "admin").map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setSection(key)}
+              aria-current={section === key ? "page" : undefined}
+              className={`inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ${section === key ? "bg-accent/10 font-semibold text-ink [&>svg]:text-accent" : "text-muted hover:bg-elevated hover:text-ink"}`}
+            >
+              <Icon size={16} className="shrink-0" />
+              {label}
+            </button>
+          ))}
+        </nav>
 
-      <section className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
-        <aside className="min-w-0 space-y-4">
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-            <h2 className="text-base font-semibold text-ink">Perfil</h2>
-            <form onSubmit={(event) => void handleSaveProfile(event)} className="mt-4 space-y-3 text-sm">
+        <div className="min-w-0">
+          {section === "perfil" ? (
+            <Panel title="Perfil e aparência" description="Nome, tema e moeda usados no app.">
+            <form onSubmit={(event) => void handleSaveProfile(event)} className="max-w-md space-y-4 text-sm">
               <label className="block">
                 <span className="text-muted">Nome</span>
                 <input
@@ -375,53 +372,18 @@ export function SettingsPage() {
               <button
                 type="submit"
                 disabled={isSavingProfile || !isProfileDirty}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
               >
                 <Save size={16} />
                 {isSavingProfile ? "Salvando..." : "Salvar alteracoes"}
               </button>
             </form>
-          </article>
+            </Panel>
+          ) : null}
 
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-            <h2 className="text-base font-semibold text-ink">Backup e exportacao</h2>
-            <div className="mt-4 grid gap-2">
-              <button
-                type="button"
-                onClick={() => exportJson("backup-investimentos.json", { settings, portfolio })}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink"
-              >
-                <Download size={16} />
-                Backup JSON
-              </button>
-              <button
-                type="button"
-                onClick={exportPortfolioCsv}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink"
-              >
-                <FileDown size={16} />
-                Exportar Excel
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink"
-              >
-                <FileDown size={16} />
-                Exportar PDF
-              </button>
-            </div>
-          </article>
-
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Seguranca</h2>
-                <p className="mt-1 text-sm text-muted">Altere sua senha mantendo sessoes antigas revogadas.</p>
-              </div>
-              <Lock size={18} className="text-accent" />
-            </div>
-            <div className="mt-4 space-y-2 text-sm">
+          {section === "seguranca" ? (
+            <Panel title="Segurança" description="Dados da conta e troca de senha.">
+            <div className="max-w-md text-sm">
               {[
                 ["Nome", user?.name ?? settings?.profile.name ?? "-"],
                 ["E-mail", user?.email ?? "-"],
@@ -429,7 +391,7 @@ export function SettingsPage() {
                 ["Sessao atual", "Ativa neste navegador"],
                 ["Ultimo acesso", formatDateTime(user?.lastLoginAt)]
               ].map(([label, value]) => (
-                <div key={label} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-elevated px-3 py-2">
+                <div key={label} className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 py-2.5">
                   <span className="text-muted">{label}</span>
                   <span className="break-words text-right font-medium text-ink">{value}</span>
                 </div>
@@ -437,13 +399,13 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => void handleLogoutFromSettings()}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-rose/50 hover:text-rose"
+                className="mt-4 inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-rose/50 hover:text-rose"
               >
                 <LogOut size={15} />
                 Sair desta sessao
               </button>
             </div>
-            <form onSubmit={(event) => void handleChangePassword(event)} className="mt-4 space-y-3 text-sm">
+            <form onSubmit={(event) => void handleChangePassword(event)} className="mt-8 max-w-md space-y-3 border-t border-line pt-6 text-sm">
               <label className="block">
                 <span className="text-muted">Senha atual</span>
                 <input className={`${fieldClass} mt-1`} type="password" autoComplete="current-password" placeholder="Digite sua senha atual" required value={passwordForm.currentPassword} onChange={(event) => setPasswordForm((current) => ({ ...current, currentPassword: event.target.value }))} />
@@ -464,53 +426,12 @@ export function SettingsPage() {
                 {isChangingPassword ? "Salvando..." : "Alterar senha"}
               </button>
             </form>
-          </article>
+            </Panel>
+          ) : null}
 
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Inteligencia artificial</h2>
-                <p className="mt-1 text-sm text-muted">Status do provider configurado no backend.</p>
-              </div>
-              <Bot size={18} className="text-accent" />
-            </div>
-            <div className="mt-4 space-y-3 text-sm">
-              {[
-                ["Provider", aiHealth?.provider ?? "-"],
-                ["Modelo", aiHealth?.model ?? "-"],
-                ["Status", aiHealth?.status ?? "-"],
-                ["Ultimo teste", aiHealth?.checkedAt ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(aiHealth.checkedAt)) : "-"],
-                ["Latencia", aiHealth?.latencyMs !== null && aiHealth?.latencyMs !== undefined ? `${aiHealth.latencyMs}ms` : "-"],
-                ["Limite/hora", aiHealth?.limits.maxRequestsPerHour ?? "-"],
-                ["Contexto efetivo", aiHealth?.limits.effectiveContextTokens ? `${aiHealth.limits.effectiveContextTokens} tokens` : "-"]
-              ].map(([label, value]) => (
-                <div key={label} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-elevated px-3 py-2">
-                  <span className="text-muted">{label}</span>
-                  <span className="break-words text-right font-medium text-ink">{value}</span>
-                </div>
-              ))}
-              {aiHealth?.message ? <p className="rounded-lg bg-amber/10 px-3 py-2 text-sm text-amber">{aiHealth.message}</p> : null}
-              <button
-                type="button"
-                onClick={() => void loadAiHealth()}
-                disabled={isCheckingAi}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <RefreshCw size={16} className={isCheckingAi ? "animate-spin" : ""} />
-                Testar conexao
-              </button>
-            </div>
-          </article>
-
-          <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Integracoes</h2>
-                <p className="mt-1 text-sm text-muted">Vinculo seguro para canais externos orquestrados pelo n8n.</p>
-              </div>
-              <Smartphone size={18} className="text-accent" />
-            </div>
-            <div className="mt-4 rounded-lg bg-elevated px-3 py-3 text-sm">
+          {section === "whatsapp" ? (
+            <Panel title="WhatsApp" description="Vincule seu telefone por código temporário.">
+            <div className="max-w-md text-sm">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="font-medium text-ink">WhatsApp</p>
@@ -590,17 +511,48 @@ export function SettingsPage() {
                 ) : null}
               </div>
             </div>
-          </article>
+            </Panel>
+          ) : null}
 
-          {user?.role === "admin" ? (
-            <article className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-semibold text-ink">Usuarios</h2>
-                  <p className="mt-1 text-sm text-muted">Aprovacao e status das contas do Invest Hub.</p>
-                </div>
-                <Users size={18} className="text-accent" />
-              </div>
+          {section === "dados" ? (
+            <Panel title="Backup e exportação" description="Leve seus dados para fora do app.">
+              <ul className="divide-y divide-line/70">
+                <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-ink">Backup JSON</p>
+                    <p className="text-sm text-muted">Configurações e carteira em um arquivo.</p>
+                  </div>
+                  <button type="button" onClick={() => exportJson("backup-investimentos.json", { settings, portfolio })} className="inline-flex h-11 items-center gap-2 rounded-lg border border-line px-4 text-sm text-ink hover:bg-elevated">
+                    <FileDown size={16} />
+                    Baixar
+                  </button>
+                </li>
+                <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-ink">Planilha (CSV)</p>
+                    <p className="text-sm text-muted">Posições para abrir no Excel.</p>
+                  </div>
+                  <button type="button" onClick={exportPortfolioCsv} className="inline-flex h-11 items-center gap-2 rounded-lg border border-line px-4 text-sm text-ink hover:bg-elevated">
+                    <FileDown size={16} />
+                    Baixar
+                  </button>
+                </li>
+                <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-ink">PDF</p>
+                    <p className="text-sm text-muted">Imprime esta tela pelo navegador.</p>
+                  </div>
+                  <button type="button" onClick={() => window.print()} className="inline-flex h-11 items-center gap-2 rounded-lg border border-line px-4 text-sm text-ink hover:bg-elevated">
+                    <FileDown size={16} />
+                    Baixar
+                  </button>
+                </li>
+              </ul>
+            </Panel>
+          ) : null}
+
+          {section === "usuarios" && user?.role === "admin" ? (
+            <Panel title="Usuários" description="Aprovação e status das contas.">
               {usersFeedback ? (
                 <p className={`mt-3 rounded-lg px-3 py-2 text-sm ${usersFeedback.type === "success" ? "bg-accent/10 text-accent" : "bg-rose/10 text-rose"}`}>{usersFeedback.message}</p>
               ) : null}
@@ -610,7 +562,7 @@ export function SettingsPage() {
                 {groupedAdminUsers.map((group) =>
                   group.users.length > 0 ? (
                     <div key={group.status} className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{group.label}</p>
+                      <p className="text-sm font-semibold text-ink">{group.label}</p>
                       {group.users.map((adminUser) => (
                         <div key={adminUser.id} className="rounded-lg bg-elevated px-3 py-3 text-sm">
                           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -641,55 +593,10 @@ export function SettingsPage() {
                   ) : null
                 )}
               </div>
-            </article>
+            </Panel>
           ) : null}
-        </aside>
-
-        <section className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-ink">Alocacao ideal</h2>
-              <p className="mt-1 text-sm text-muted">A soma deve fechar em 100%.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleSave()}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50 md:w-auto"
-              disabled={allocationTotal !== 100}
-            >
-              <Save size={16} />
-              Salvar
-            </button>
-          </div>
-
-          <div className="mt-5 space-y-5">
-            {allocations.map((allocation) => (
-              <div key={allocation.category}>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-sm">
-                  <span className="inline-flex min-w-0 items-center gap-2 text-muted">
-                    <SlidersHorizontal size={15} />
-                    <span className="break-words">{allocation.category}</span>
-                  </span>
-                  <span className="font-medium text-ink">{formatPercentage(allocation.targetPercentage)}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={allocation.targetPercentage}
-                  onChange={(event) => updateAllocation(allocation.category, Number(event.target.value))}
-                  className="w-full accent-accent"
-                />
-                <ProgressBar value={allocation.targetPercentage} tone="blue" />
-              </div>
-            ))}
-          </div>
-
-          <div className={`mt-5 rounded-lg px-3 py-2 text-sm ${allocationTotal === 100 ? "bg-accent/10 text-accent" : "bg-amber/10 text-amber"}`}>
-            Total configurado: {formatPercentage(allocationTotal)}
-          </div>
-        </section>
-      </section>
+        </div>
+      </div>
 
       <ConfirmDelete
         isOpen={isDisconnectWhatsAppConfirmOpen}

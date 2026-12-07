@@ -19,8 +19,6 @@ const GoalsPage = lazy(() => import("../pages/GoalsPage").then((module) => ({ de
 const ProjectionsPage = lazy(() => import("../pages/ProjectionsPage").then((module) => ({ default: module.ProjectionsPage })));
 const HistoryPage = lazy(() => import("../pages/HistoryPage").then((module) => ({ default: module.HistoryPage })));
 const SettingsPage = lazy(() => import("../pages/SettingsPage").then((module) => ({ default: module.SettingsPage })));
-const RebalancingPage = lazy(() => import("../pages/RebalancingPage").then((module) => ({ default: module.RebalancingPage })));
-const AssistantPage = lazy(() => import("../pages/AssistantPage").then((module) => ({ default: module.AssistantPage })));
 const PlanningOverviewPage = lazy(() => import("../pages/planning/PlanningOverviewPage"));
 const PlanningBudgetPage = lazy(() => import("../pages/planning/PlanningBudgetPage"));
 const PlanningExpensesPage = lazy(() => import("../pages/planning/PlanningExpensesPage"));
@@ -33,7 +31,6 @@ const InvestmentPortfolioPage = lazy(() => import("../pages/investments/Investme
 const InvestmentContributionsPage = lazy(() => import("../pages/investments/InvestmentContributionsPage"));
 const InvestmentDividendsPage = lazy(() => import("../pages/investments/InvestmentDividendsPage"));
 const InvestmentContributionGoalsPage = lazy(() => import("../pages/investments/InvestmentContributionGoalsPage"));
-const InvestmentAnalyticsPage = lazy(() => import("../pages/investments/InvestmentAnalyticsPage"));
 
 function lazyPage(page: ReactNode) {
   return (
@@ -58,7 +55,6 @@ export const router = createBrowserRouter([
       { path: "investimentos/aportes", element: lazyPage(<InvestmentContributionsPage />) },
       { path: "investimentos/dividendos", element: lazyPage(<InvestmentDividendsPage />) },
       { path: "investimentos/metas", element: lazyPage(<InvestmentContributionGoalsPage />) },
-      { path: "investimentos/analises", element: lazyPage(<InvestmentAnalyticsPage />) },
       { path: "carteira", element: lazyPage(<PortfolioPage />) },
       { path: "ativos", element: lazyPage(<AssetsPage />) },
       { path: "ativos/:ticker", element: lazyPage(<AssetPage />) },
@@ -77,9 +73,10 @@ export const router = createBrowserRouter([
       { path: "projecoes", element: lazyPage(<ProjectionsPage />) },
       { path: "calendario", element: <Navigate to="/historico" replace /> },
       { path: "historico", element: lazyPage(<HistoryPage />) },
-      { path: "assistente", element: lazyPage(<AssistantPage />) },
-      { path: "configuracoes", element: lazyPage(<SettingsPage />) },
-      { path: "alocacao", element: lazyPage(<RebalancingPage />) }
+      { path: "alocacao", element: <Navigate to="/investimentos" replace /> },
+      { path: "investimentos/analises", element: <Navigate to="/investimentos" replace /> },
+      { path: "assistente", element: <Navigate to="/" replace /> },
+      { path: "configuracoes", element: lazyPage(<SettingsPage />) }
     ]
   }
 ]);

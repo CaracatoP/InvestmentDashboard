@@ -2,7 +2,6 @@ import { AlertTriangle,BarChart3,Bell,CalendarDays,CheckCircle2,ChevronLeft,Chev
 import { FormEvent,useEffect,useMemo,useRef,useState } from "react";
 import { Link } from "react-router-dom";
 import { LazyBarChart,LazyLineChart } from "../charts/LazyCharts";
-import { LazyAiAnalysisPanel } from "../ai/LazyAiAnalysisPanel";
 import { ConfirmDelete,ManagementField,areaClass,fieldClass,ManagementModal } from "../ui/Management";
 import { PageHeader } from "../ui/PageHeader";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -876,36 +875,30 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
       <PageHeader
         title={pageHeader.title}
         description={pageHeader.description}
+        actions={<>
+          <div className="inline-flex items-center rounded-xl border border-line bg-panel">
+            <button type="button" onClick={() => setSelected(previousMonth)} aria-label={`Mês anterior: ${formatMonthLabel(previousMonth.year, previousMonth.month)}`} className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-ink">
+              <ChevronLeft size={16} />
+            </button>
+            <span aria-live="polite" className="min-w-40 text-center text-sm font-semibold text-ink">{formatMonthLabel(selected.year, selected.month)}</span>
+            <button type="button" onClick={() => setSelected(nextMonth)} aria-label={`Próximo mês: ${formatMonthLabel(nextMonth.year, nextMonth.month)}`} className="grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-elevated hover:text-ink">
+              <ChevronRight size={16} />
+            </button>
+          </div>
+          {isBudget ? (
+            <button type="button" onClick={() => void copyPrevious()} disabled={isSaving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 text-sm text-ink hover:bg-elevated disabled:opacity-60">
+              <ClipboardCopy size={16} />
+              Copiar mês anterior
+            </button>
+          ) : null}
+        </>}
       />
       <PlanningSubnav />
-
-      <section className="mb-4 grid gap-3 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <button type="button" onClick={() => setSelected(previousMonth)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:text-ink">
-            <ChevronLeft size={16} />
-            {formatMonthLabel(previousMonth.year, previousMonth.month)}
-          </button>
-          <div className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent/10 px-4 text-sm font-semibold text-accent">
-            <CalendarDays size={16} />
-            {formatMonthLabel(selected.year, selected.month)}
-          </div>
-          <button type="button" onClick={() => setSelected(nextMonth)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-3 text-sm text-muted transition hover:text-ink">
-            {formatMonthLabel(nextMonth.year, nextMonth.month)}
-            <ChevronRight size={16} />
-          </button>
-        </div>
-        {isBudget ? (
-          <button type="button" onClick={() => void copyPrevious()} disabled={isSaving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-elevated px-4 text-sm text-muted transition hover:border-accent/60 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60">
-            <ClipboardCopy size={16} />
-            Copiar mes anterior
-          </button>
-        ) : null}
-      </section>
 
       {error ? <p className="mb-4 rounded-lg border border-amber/30 bg-amber/10 px-3 py-2 text-sm text-amber">{error}</p> : null}
 
       {isBudget ? (
-        <section className="mb-4 grid gap-3 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <section className="mb-4 grid gap-3 rounded-xl border border-line bg-panel p-3 shadow-soft sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
           <label className="grid gap-1 text-sm text-muted">
             Renda mensal disponivel
             <input value={incomeInput} onChange={(event) => setIncomeInput(event.target.value)} className={fieldClass} placeholder="Ex.: 3.500,00" inputMode="decimal" />
@@ -921,6 +914,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
         <>
           {isOverview ? (
             <>
+              <PlanningQuickActions onAddExpense={() => openCreateExpense()} onAddIncomeEntry={openCreateIncomeEntry} />
               <PlanningPrimarySummary overview={overview} hasConfiguredIncome={hasConfiguredIncome} />
               {!hasConfiguredIncome ? <MissingIncomeState /> : null}
               <section className="mb-4 grid gap-4 lg:grid-cols-2">
@@ -928,8 +922,6 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                 <ContributionGoalSummary overview={overview} hasConfiguredIncome={hasConfiguredIncome} />
               </section>
               <PlanningSmartSummary alerts={alertItems} insights={insightItems} hasConfiguredIncome={hasConfiguredIncome} />
-              <LazyAiAnalysisPanel year={selected.year} month={selected.month} analysisType="complete" compact />
-              <PlanningQuickActions onAddExpense={() => openCreateExpense()} onAddIncomeEntry={openCreateIncomeEntry} />
               <PlanningInvestmentSummary overview={overview} />
             </>
           ) : null}
@@ -949,9 +941,8 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
 
           {isAnalytics ? (
           <>
-            <LazyAiAnalysisPanel year={selected.year} month={selected.month} analysisType="planning" showTypeSelector title="Analises com IA" description="Escolha o tipo de analise e gere uma leitura contextual do seu planejamento." />
             <section className="mb-4 grid gap-4 lg:grid-cols-2">
-              <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+              <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold text-ink">Central de alertas</h2>
@@ -965,7 +956,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                   )) : <p className="rounded-lg bg-elevated px-3 py-3 text-sm text-muted">Nenhum alerta para este mes.</p>}
                 </div>
               </article>
-              <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+              <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold text-ink">Resumo Inteligente</h2>
@@ -984,7 +975,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
           ) : null}
 
           {isGoals ? (
-          <form onSubmit={submitInvestmentSettings} className="mb-4 grid gap-3 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+          <form onSubmit={submitInvestmentSettings} className="mb-4 grid gap-3 rounded-xl border border-line bg-panel p-3 shadow-soft sm:p-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
             <label className="grid gap-1 text-sm text-muted">
               Meta mensal de aporte
               <input value={monthlyContributionGoalInput} onChange={(event) => setMonthlyContributionGoalInput(event.target.value)} className={fieldClass} placeholder="Ex.: 1.500,00" inputMode="decimal" />
@@ -1020,7 +1011,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
           ) : null}
 
           {isBudget ? (
-          <section className="mb-4 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4">
+          <section className="mb-4 rounded-xl border border-line bg-panel p-3 shadow-soft sm:p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <h2 className="text-base font-semibold text-ink">Controle das porcentagens</h2>
@@ -1056,7 +1047,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
               const upcomingRecurringExpenses = categoryExpenses.filter((expense) => expense.recurring && expense.status === "planned").slice(0, 3);
 
               return (
-                <article key={category.id} className="min-w-0 rounded-lg border border-line bg-panel p-4 shadow-soft">
+                <article key={category.id} className="min-w-0 rounded-xl border border-line bg-panel p-4 shadow-soft">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-lg" style={{ background: `${category.color}22`, color: category.color }}>
@@ -1108,9 +1099,9 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                   <details className="mt-3 rounded-lg border border-line bg-elevated/60 px-3 py-3 text-sm text-muted">
                     <summary className="cursor-pointer list-none font-medium text-ink">Acoes do setor</summary>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {isBudget ? <button type="button" onClick={() => openEditCategory(category)} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink">Editar setor</button> : null}
-                      {isBudget ? <button type="button" onClick={() => setDeleteCategory(category)} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-rose/50 hover:text-rose">Excluir setor</button> : null}
-                      {isAnalytics ? <button type="button" onClick={() => setCategoryDetails(category)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink sm:col-span-2"><BarChart3 size={15} />Dashboard detalhado</button> : null}
+                      {isBudget ? <button type="button" onClick={() => openEditCategory(category)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink">Editar setor</button> : null}
+                      {isBudget ? <button type="button" onClick={() => setDeleteCategory(category)} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-rose/50 hover:text-rose">Excluir setor</button> : null}
+                      {isAnalytics ? <button type="button" onClick={() => setCategoryDetails(category)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink sm:col-span-2"><BarChart3 size={15} />Dashboard detalhado</button> : null}
                     </div>
                   </details>
                 </article>
@@ -1121,7 +1112,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
 
           {isAnalytics ? (
           <section className="mb-4 grid gap-4 lg:grid-cols-2">
-            <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+            <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-ink">Comparacao com meses anteriores</h2>
@@ -1142,7 +1133,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
               </div>
             </article>
 
-            <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+            <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-ink">Formas de pagamento</h2>
@@ -1165,7 +1156,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
 
           {isCalendar ? (
           <section className="mb-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
-            <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+            <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-semibold text-ink">Calendario financeiro</h2>
@@ -1189,7 +1180,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
               </div>
             </article>
 
-            <article className="rounded-lg border border-line bg-panel p-4 shadow-soft">
+            <article className="rounded-xl border border-line bg-panel p-4 shadow-soft">
               <h2 className="text-base font-semibold text-ink">{selectedCalendarDate ? `Eventos de ${formatLocalDate(selectedCalendarDate)}` : "Eventos do dia"}</h2>
               <div className="mt-4 grid gap-2">
                 {selectedCalendarEvents.length > 0 ? selectedCalendarEvents.map((event) => {
@@ -1211,7 +1202,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                           type="button"
                           onClick={() => openCompleteExpense(linkedExpense)}
                           disabled={isCompletingExpense(linkedExpense.id)}
-                          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+                          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {isCompletingExpense(linkedExpense.id) ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
                           Marcar como pago
@@ -1222,7 +1213,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                           type="button"
                           onClick={() => openReceiveIncomeEntry(linkedIncomeEntry)}
                           disabled={isReceivingIncomeEntry(linkedIncomeEntry.id)}
-                          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+                          className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:border-accent/50 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {isReceivingIncomeEntry(linkedIncomeEntry.id) ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
                           Marcar recebida
@@ -1237,7 +1228,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
           ) : null}
 
           {isGoals ? (
-          <section className="mb-4 rounded-lg border border-line bg-panel p-4 shadow-soft">
+          <section className="mb-4 rounded-xl border border-line bg-panel p-4 shadow-soft">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-semibold text-ink">Objetivos</h2>
@@ -1270,8 +1261,8 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                       <p className="mt-2 text-xs text-muted">{formatPercentage(progress)} concluido</p>
                     </div>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <button type="button" onClick={() => openEditGoal(goal)} className="min-h-11 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:text-ink">Editar</button>
-                      <button type="button" onClick={() => setDeleteGoal(goal)} className="min-h-11 rounded-lg border border-line bg-panel px-3 text-sm text-muted transition hover:text-rose">Excluir</button>
+                      <button type="button" onClick={() => openEditGoal(goal)} className="min-h-11 rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:text-ink">Editar</button>
+                      <button type="button" onClick={() => setDeleteGoal(goal)} className="min-h-11 rounded-xl border border-line bg-panel px-3 text-sm text-muted transition hover:text-rose">Excluir</button>
                     </div>
                   </article>
                 );
@@ -1282,7 +1273,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
 
           {isExpenses ? (
           <>
-          <section className="mb-4 flex flex-col gap-4 rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4">
+          <section className="mb-4 flex flex-col gap-4 rounded-xl border border-line bg-panel p-3 shadow-soft sm:p-4">
             <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1330,7 +1321,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
               </button>
             </div>
             <div>
-              <p className="mb-2 text-xs uppercase tracking-[0.14em] text-muted">Filtros rapidos</p>
+              <p className="mb-2 text-xs text-muted">Filtros rapidos</p>
               <div className="flex flex-wrap gap-2">
                 {[
                   { value: "all", label: "Todos" },
@@ -1365,15 +1356,15 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
             {completionMessage ? <p className="rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-accent">{completionMessage}</p> : null}
           </section>
 
-          <section className="rounded-lg border border-line bg-panel p-3 shadow-soft sm:p-4">
+          <section className="rounded-xl border border-line bg-panel p-3 shadow-soft sm:p-4">
             {visibleIncomeEntries.length > 0 ? (
               <div className={visibleExpenses.length > 0 ? "mb-6" : ""}>
                 <div className="mb-3 hidden xl:grid xl:grid-cols-[minmax(0,2.45fr)_minmax(10rem,0.9fr)_minmax(12.5rem,1fr)_minmax(8.5rem,0.75fr)_minmax(12rem,1fr)] xl:gap-4 xl:px-4">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Entrada</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Data</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Status</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-right text-muted">Valor</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-right text-muted">Acoes</span>
+                  <span className="text-[11px] font-medium text-muted">Entrada</span>
+                  <span className="text-[11px] font-medium text-muted">Data</span>
+                  <span className="text-[11px] font-medium text-muted">Status</span>
+                  <span className="text-[11px] font-medium text-right text-muted">Valor</span>
+                  <span className="text-[11px] font-medium text-right text-muted">Acoes</span>
                 </div>
                 <div className="space-y-3">
                   {visibleIncomeEntries.map((entry) => (
@@ -1394,11 +1385,11 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
             {visibleExpenses.length > 0 ? (
               <>
                 <div className="mb-3 hidden xl:grid xl:grid-cols-[minmax(0,2.45fr)_minmax(10rem,0.9fr)_minmax(12.5rem,1fr)_minmax(8.5rem,0.75fr)_minmax(12rem,1fr)] xl:gap-4 xl:px-4">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Gasto</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Vencimento</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">Status</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-right text-muted">Valor</span>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-right text-muted">Acoes</span>
+                  <span className="text-[11px] font-medium text-muted">Gasto</span>
+                  <span className="text-[11px] font-medium text-muted">Vencimento</span>
+                  <span className="text-[11px] font-medium text-muted">Status</span>
+                  <span className="text-[11px] font-medium text-right text-muted">Valor</span>
+                  <span className="text-[11px] font-medium text-right text-muted">Acoes</span>
                 </div>
                 <div className="space-y-3">
                   {visibleExpenses.map((expense) => {
@@ -1430,7 +1421,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
           ) : null}
         </>
       ) : (
-        isOverview ? <PlanningOverviewSkeleton /> : <p className="rounded-lg border border-line bg-panel p-4 text-sm text-muted">Carregando planejamento mensal...</p>
+        isOverview ? <PlanningOverviewSkeleton /> : <p className="rounded-xl border border-line bg-panel p-4 text-sm text-muted">Carregando planejamento mensal...</p>
       )}
 
       <ManagementModal
@@ -1598,7 +1589,7 @@ export function PlanningWorkspace({ view, categoryId }: PlanningWorkspaceProps) 
                       <input value={expenseForm.fees} onChange={(event) => setExpenseForm((current) => ({ ...current, fees: event.target.value }))} className={fieldClass} placeholder="Informe as taxas da operacao, se houver" inputMode="decimal" />
                     </ManagementField>
                     <ManagementField label="Valor total da operacao" helperText="Resumo calculado automaticamente para manter a operacao consistente com a carteira.">
-                      <p className="rounded-lg border border-line bg-panel px-3 py-3 text-sm text-ink">Total da operacao: {formatCents(assetOperationTotalInCents)}</p>
+                      <p className="rounded-xl border border-line bg-panel px-3 py-3 text-sm text-ink">Total da operacao: {formatCents(assetOperationTotalInCents)}</p>
                     </ManagementField>
                   </div>
                   <p className="text-xs text-muted">O valor do gasto passa a ser calculado automaticamente por quantidade x preco + taxas para manter a operacao consistente com a carteira.</p>
