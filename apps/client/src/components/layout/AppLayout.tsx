@@ -1,5 +1,5 @@
 import { ChartNoAxesCombined, LogOut, Menu, RefreshCw, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
@@ -64,19 +64,20 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const navigation = (onNavigate?: () => void) => (
     <nav aria-label="Navegação principal" className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
-      {navigationItems.map((item) => {
+      {navigationItems.map((item, index) => {
         const Icon = item.icon;
 
         return (
+          <Fragment key={item.path}>
+          {item.group !== navigationItems[index - 1]?.group ? <p className="px-3 pb-1 pt-4 text-xs font-medium text-muted first:pt-0">{item.group}</p> : null}
           <NavLink
-            key={item.path}
             to={item.path}
             end={item.path === "/"}
             onClick={onNavigate}
             className={({ isActive }) =>
               [
                 "group flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
-                isActive ? "bg-elevated font-semibold text-ink [&>svg]:text-accent" : "text-muted hover:bg-elevated/60 hover:text-ink"
+                isActive ? "bg-accent/10 font-semibold text-ink [&>svg]:text-accent" : "text-muted hover:bg-elevated/60 hover:text-ink"
               ].join(" ")
             }
             title={item.label}
@@ -84,6 +85,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <Icon size={18} className="shrink-0" />
             <span className="truncate">{item.label}</span>
           </NavLink>
+          </Fragment>
         );
       })}
     </nav>

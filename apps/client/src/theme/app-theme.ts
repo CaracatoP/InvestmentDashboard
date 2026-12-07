@@ -5,12 +5,12 @@ const storageKey = "invest-hub-theme-preference";
 
 const palettes: Record<ResolvedTheme, Record<string, string>> = {
   dark: {
-    canvas: "15 17 21",
-    panel: "22 25 31",
-    elevated: "30 34 42",
-    line: "44 49 59",
-    muted: "152 160 174",
-    ink: "230 234 240",
+    canvas: "10 12 13",
+    panel: "17 20 22",
+    elevated: "26 31 33",
+    line: "37 43 46",
+    muted: "146 158 158",
+    ink: "233 238 236",
     accent: "62 207 142",
     "accent-ink": "6 26 17",
     aqua: "106 168 255",
@@ -36,7 +36,7 @@ const palettes: Record<ResolvedTheme, Record<string, string>> = {
   }
 };
 
-const canvasHex: Record<ResolvedTheme, string> = { dark: "#0F1115", light: "#F3F5F8" };
+const canvasHex: Record<ResolvedTheme, string> = { dark: "#0A0C0D", light: "#F3F5F8" };
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === "undefined" || !window.matchMedia) return "dark";

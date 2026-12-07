@@ -38,11 +38,20 @@ export function DashboardPage() {
         </>}
       />
 
-      <section aria-label="Resumo financeiro" className="grid min-w-0 grid-cols-2 overflow-hidden rounded-xl border border-line bg-panel shadow-soft xl:grid-cols-4 [&>*]:border-line [&>*:nth-child(even)]:border-l max-xl:[&>*:nth-child(n+3)]:border-t xl:[&>*+*]:border-l">
-        <StatCard variant="plain" label="Patrimônio total" value={formatCurrency(metrics.totalWealth)} detail="Valor atualizado da carteira" icon={<Wallet size={18} />} />
-        <StatCard variant="plain" label="Lucro total" value={formatCurrency(metrics.totalProfit)} detail="Resultado sobre preço médio" icon={<TrendingUp size={18} />} tone="blue" />
-        <StatCard variant="plain" label="Rentabilidade" value={formatPercentage(metrics.returnPercentage)} detail="Carteira consolidada" icon={<BadgePercent size={18} />} tone="violet" />
-        <StatCard variant="plain" label="Dividendos no mês" value={formatCurrency(metrics.monthlyDividends)} detail={`${formatCurrency(metrics.yearlyDividends)} no ano`} icon={<Coins size={18} />} tone="amber" />
+      <section aria-label="Resumo financeiro" className="overflow-hidden rounded-xl border border-line bg-panel shadow-soft">
+        <div className="border-b border-line bg-accent/[0.06] p-5 sm:p-7">
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <Wallet size={16} className="text-accent" aria-hidden="true" />
+            Patrimônio total
+          </p>
+          <p className="mt-2 break-words text-4xl font-semibold tabular-nums tracking-tight text-ink sm:text-5xl">{formatCurrency(metrics.totalWealth)}</p>
+          <p className="mt-2 text-sm text-muted">Valor atualizado da carteira</p>
+        </div>
+        <div className="grid min-w-0 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <StatCard variant="plain" label="Lucro total" value={formatCurrency(metrics.totalProfit)} detail="Resultado sobre preço médio" icon={<TrendingUp size={18} />} tone="blue" />
+          <StatCard variant="plain" label="Rentabilidade" value={formatPercentage(metrics.returnPercentage)} detail="Carteira consolidada" icon={<BadgePercent size={18} />} tone="violet" />
+          <StatCard variant="plain" label="Dividendos no mês" value={formatCurrency(metrics.monthlyDividends)} detail={`${formatCurrency(metrics.yearlyDividends)} no ano`} icon={<Coins size={18} />} tone="amber" />
+        </div>
       </section>
       <details className="group mt-2">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1 text-sm font-medium text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">

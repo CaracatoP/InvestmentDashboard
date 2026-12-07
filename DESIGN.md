@@ -3,12 +3,12 @@ version: alpha
 name: Invest Hub
 description: Personal investment workspace on comfortable graphite surfaces with clear financial hierarchy.
 colors:
-  canvas: "#0F1115"
-  panel: "#16191F"
-  elevated: "#1E222A"
-  line: "#2C313B"
-  muted: "#98A0AE"
-  ink: "#E6EAF0"
+  canvas: "#0A0C0D"
+  panel: "#111416"
+  elevated: "#1A1F21"
+  line: "#252B2E"
+  muted: "#929E9E"
+  ink: "#E9EEEC"
   accent: "#3ECF8E"
   accent-ink: "#061A11"
   aqua: "#6AA8FF"
@@ -21,7 +21,7 @@ typography:
     fontFamily: "Inter Variable (self-hosted via @fontsource-variable/inter), ui-sans-serif, system-ui, sans-serif"
 rounded:
   lg: "0.625rem"
-  xl: "0.875rem"
+  xl: "1rem"
 spacing:
   section-gap: "1.5rem"
   page-max: "80rem"
@@ -59,7 +59,7 @@ Desktop navigation is 16rem wide from 1024px; below that use the modal drawer. M
 Panels keep a 1px line border plus the soft two-layer shadow. Dialogs use a deeper offset shadow over a plain dimmed backdrop (no blur). No decorative glows or gradient backgrounds. Dialog content scrolls within the viewport.
 
 ## Shapes
-10px controls (`rounded-lg`), 14px panels and cards (`rounded-xl`); consistent Lucide icons. Lists inside cards use dividers, not nested cards.
+10px controls (`rounded-lg`), 16px panels and cards (`rounded-xl`); consistent Lucide icons. Lists inside cards use dividers, not nested cards.
 
 ## Components
 Buttons expose visible focus, actionable labels and busy/disabled state. AppLayout owns navigation, skip link and quotation refresh feedback. ManagementToolbar owns local search clearing and focus restoration. ManagementModal and ConfirmDelete share useDialogFocus with the drawer. ConfirmDelete starts on Cancel. Escape closes overlays; Tab remains inside; closing restores the trigger. Respect reduced motion.
