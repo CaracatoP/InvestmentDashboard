@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/async-handler";
 import { getDividendsOverview } from "../services/portfolio.service";
 import { deleteDividend, findDividendById, listDividends as listDividendRecords } from "../repositories/investment.repository";
 import { createDividendRecord as createDividendRecordService, markDividendReceived, updateDividendRecord as updateDividendRecordService } from "../services/dividend.service";
+import { estimateNextDividends, syncDividends } from "../services/dividend-sync.service";
 import { dividendReceiveSchema, dividendSchema, dividendUpdateSchema } from "../validators/dividend.validator";
 import { created, noContent, ok } from "../utils/api-response";
 import { notFound } from "../utils/http-error";
@@ -13,6 +14,14 @@ export const listDividends = asyncHandler(async (_request, response) => {
   }
 
   ok(response, await getDividendsOverview());
+});
+
+export const syncDividendRecords = asyncHandler(async (_request, response) => {
+  ok(response, await syncDividends());
+});
+
+export const showExpectedDividends = asyncHandler(async (_request, response) => {
+  ok(response, await estimateNextDividends());
 });
 
 export const showDividendRecord = asyncHandler(async (request, response) => {

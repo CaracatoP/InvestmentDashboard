@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { LazyBarChart, LazyPieChart } from "../components/charts/LazyCharts";
 import { chartSequence } from "../components/charts/chart-theme";
 import { DividendCard } from "../components/cards/DividendCard";
+import { ExpectedDividendsCard } from "../components/investments/ExpectedDividendsCard";
 import { ChartCard } from "../components/ui/ChartCard";
 import { ManagementField, fieldClass, areaClass, ManagementModal } from "../components/ui/Management";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -107,12 +108,32 @@ export function DividendsPage() {
       assetTicker: dividend.assetTicker,
       type: (dividend.type as DividendForm["type"]) || "dividendo",
       amount: toMoneyInput(dividend.amount),
-      paymentDate: toDateInput(dividend.receivedAt ?? dividend.date),
+      // Imported records carry the ex-date, not the payment date.
+      paymentDate: dividend.source === "yahoo" ? todayKey() : toDateInput(dividend.receivedAt ?? dividend.date),
       status: "received",
       notes: dividend.notes ?? ""
     });
     setFeedback(null);
     setIsModalOpen(true);
+  }
+
+  async function importDividends() {
+    setIsSaving(true);
+    setFeedback(null);
+    try {
+      const { created, failed } = await dividendRecordsApi.sync();
+      await loadWorkspace(["dashboard", "portfolio", "dividends", "history"]);
+      const found = created > 0 ? `${created} provento(s) importado(s) como previsto.` : "Nenhum provento novo.";
+      setFeedback(
+        failed.length > 0
+          ? { type: "error", message: `${found} Falha ao consultar: ${failed.join(", ")}.` }
+          : { type: "success", message: found }
+      );
+    } catch (error) {
+      setFeedback({ type: "error", message: error instanceof Error ? error.message : "Nao foi possivel buscar os proventos." });
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   async function submitDividend(event: FormEvent<HTMLFormElement>) {
@@ -170,13 +191,23 @@ export function DividendsPage() {
         title="Renda passiva calculada automaticamente"
         description="Recebimentos, media mensal, maior pagamento, calendario, tabela e graficos vindos da API."
         actions={
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-          >
-            + Registrar dividendo
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={importDividends}
+              disabled={isSaving}
+              className="h-11 rounded-lg border border-line bg-elevated px-4 text-sm font-medium text-ink transition hover:border-accent/50 disabled:opacity-60"
+            >
+              Buscar proventos
+            </button>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="h-11 rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
+            >
+              + Registrar dividendo
+            </button>
+          </div>
         }
       />
       {feedback ? (
@@ -192,6 +223,8 @@ export function DividendsPage() {
         <StatCard label="Media mensal" value={formatCurrency(dividends.totals.monthlyAverage)} icon={<Coins size={18} />} tone="amber" />
         <StatCard label="Maior pagamento" value={formatCurrency(dividends.totals.biggestPayment)} icon={<Award size={18} />} tone="rose" />
       </section>
+
+      <ExpectedDividendsCard />
 
       <section className="mt-6 grid min-w-0 gap-4 xl:grid-cols-2">
         <ChartCard title="Grafico mensal">

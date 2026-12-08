@@ -1,4 +1,5 @@
 import { env } from "../config/env";
+import { syncDividendsForAllUsers } from "./dividend-sync.service";
 import { refreshAllMarketQuotes } from "./market-data.service";
 
 const schedulerState = globalThis as typeof globalThis & {
@@ -46,6 +47,10 @@ export function startMarketScheduler() {
 
     lastRunKey = runKey;
     isRunning = true;
+    // Runs with every quote refresh; the import skips what already exists.
+    void syncDividendsForAllUsers()
+      .then(({ created }) => console.info(`Dividend sync finished: ${created} created.`))
+      .catch((error) => console.warn(`Dividend sync failed: ${error instanceof Error ? error.message : "unknown error"}`));
     void refreshAllMarketQuotes()
       .then((result) => {
         console.info(`Market refresh finished: ${result.updated}/${result.total} updated.`);

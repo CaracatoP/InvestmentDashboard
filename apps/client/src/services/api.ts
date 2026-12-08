@@ -665,12 +665,20 @@ export const operationRecordsApi = {
   remove: async (id: string) => mutate(() => api.delete(`/operations/${id}`), "operation.remove")
 };
 
+export type ExpectedDividends = {
+  items: Array<{ ticker: string; quantity: number; amountPerShare: number; exDate: string; total: number }>;
+  total: number;
+  failed: string[];
+};
+
 export const dividendRecordsApi = {
   list: () => getRecords<DividendRecord>("/dividends", ["dividends"]),
   create: async (input: DividendRecord) => mutate(() => api.post<ApiEnvelope<DividendRecord>>("/dividends", input), "dividend.create"),
   update: async (id: string, input: Partial<DividendRecord>) => mutate(() => api.put<ApiEnvelope<DividendRecord>>(`/dividends/${id}`, input), "dividend.update"),
   receive: async (id: string, input: Partial<DividendRecord>) => mutate(() => api.post<ApiEnvelope<DividendRecord>>(`/dividends/${id}/receive`, input), "dividend.receive"),
-  remove: async (id: string) => mutate(() => api.delete(`/dividends/${id}`), "dividend.remove")
+  remove: async (id: string) => mutate(() => api.delete(`/dividends/${id}`), "dividend.remove"),
+  expected: async () => unwrapData((await api.get<ApiEnvelope<ExpectedDividends>>("/dividends/expected")).data),
+  sync: async () => mutate(() => api.post<ApiEnvelope<{ created: number; failed: string[] }>>("/dividends/sync"), "dividend.create")
 };
 
 export const contributionRecordsApi = {
