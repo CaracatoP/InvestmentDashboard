@@ -20,12 +20,15 @@ export function ExpectedDividendsCard() {
     };
   }, []);
 
+  const [year, month] = data?.month.split("-") ?? [];
+  const monthName = data ? new Date(Number(year), Number(month) - 1).toLocaleDateString("pt-BR", { month: "long" }) : "";
+
   return (
     <section className="mt-6 rounded-lg border border-line bg-panel p-4 shadow-soft">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-ink">Dividendos esperados</h2>
-          <p className="text-sm text-muted">Última distribuição de cada ativo vezes a sua quantidade atual. Estimativa bruta.</p>
+          <h2 className="text-base font-semibold text-ink">Dividendos esperados{data ? ` em ${monthName} de ${year}` : ""}</h2>
+          <p className="text-sm text-muted">Só os ativos que costumam distribuir nesse mês, pela data ex. Estimativa bruta; o pagamento pode cair depois.</p>
         </div>
         {data ? (
           <p className="text-2xl font-semibold text-accent">
@@ -36,7 +39,7 @@ export function ExpectedDividendsCard() {
 
       {failed ? <p className="mt-3 text-sm text-rose">Não foi possível calcular agora. Recarregue a página para tentar de novo.</p> : null}
       {!data && !failed ? <p className="mt-3 text-sm text-muted">Calculando...</p> : null}
-      {data && data.items.length === 0 ? <p className="mt-3 text-sm text-muted">Nenhum ativo com distribuição nos últimos 6 meses.</p> : null}
+      {data && data.items.length === 0 ? <p className="mt-3 text-sm text-muted">Nenhum dos seus ativos costuma distribuir nesse mês.</p> : null}
 
       {data && data.items.length > 0 ? (
         <ul className="mt-3 divide-y divide-line">
@@ -45,7 +48,7 @@ export function ExpectedDividendsCard() {
               <div className="min-w-0">
                 <p className="font-medium text-ink">{item.ticker}</p>
                 <p className="text-muted">
-                  {item.quantity.toLocaleString("pt-BR")} × {perShare(item.amountPerShare)}, data ex {item.exDate.split("-").reverse().join("/")}
+                  {item.quantity.toLocaleString("pt-BR")} × {perShare(item.amountPerShare)}, data ex por volta de {String(item.day).padStart(2, "0")}/{month} ({item.monthly ? "mensal" : "baseado no ano anterior"})
                 </p>
               </div>
               <p className="shrink-0 font-medium text-ink">

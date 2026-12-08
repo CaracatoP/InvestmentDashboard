@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { runWithAuthContext } from "../auth/auth-context";
 import { createAsset, createOperation, listDividends } from "../repositories/investment.repository";
-import { estimateNextDividends, quantityBefore, syncDividends } from "../services/dividend-sync.service";
+import { estimateNextDividends, forecastNextMonth, quantityBefore, syncDividends } from "../services/dividend-sync.service";
 
 const operation = (type: string, date: string, quantity: number) => ({ type, date, quantity, price: 10, fees: 0, totalValue: quantity * 10 });
 
@@ -28,8 +28,22 @@ test("syncDividends creates expected dividends once", async () => {
     assert.equal(dividend.status, "expected");
     assert.equal(dividend.totalValue, 9.5);
 
-    const estimate = await estimateNextDividends(fetchProvents);
+    const estimate = await estimateNextDividends(fetchProvents, new Date("2027-01-15"));
+    assert.equal(estimate.month, "2027-02");
     assert.equal(estimate.total, 9.5);
-    assert.equal(estimate.items[0].exDate, "2026-02-02");
   });
+});
+
+test("forecastNextMonth includes quarterly payers only in their month", () => {
+  const quarterly = ["2026-02-10", "2026-05-10", "2026-08-10", "2026-11-10"].map((exDate) => ({ exDate, amountPerShare: 1 }));
+  assert.equal(forecastNextMonth(quarterly, new Date("2026-12-08")), null);
+  assert.equal(forecastNextMonth(quarterly, new Date("2027-01-08"))?.amountPerShare, 1);
+});
+
+test("forecastNextMonth uses the recent median for monthly payers", () => {
+  const monthly = Array.from({ length: 12 }, (_, index) => ({
+    exDate: `2026-${String(index + 1).padStart(2, "0")}-01`,
+    amountPerShare: index === 11 ? 5 : 0.1
+  }));
+  assert.deepEqual(forecastNextMonth(monthly, new Date("2026-12-08")), { amountPerShare: 0.1, day: 1, monthly: true });
 });

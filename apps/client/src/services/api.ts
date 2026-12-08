@@ -666,7 +666,8 @@ export const operationRecordsApi = {
 };
 
 export type ExpectedDividends = {
-  items: Array<{ ticker: string; quantity: number; amountPerShare: number; exDate: string; total: number }>;
+  items: Array<{ ticker: string; quantity: number; amountPerShare: number; day: number; monthly: boolean; total: number }>;
+  month: string;
   total: number;
   failed: string[];
 };

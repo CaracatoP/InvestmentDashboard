@@ -14,8 +14,8 @@ export interface ProventEvent {
 export type FetchProvents = (ticker: string) => Promise<ProventEvent[]>;
 
 // shortcut: unofficial Yahoo endpoint (ex-date and gross value only), swap for a paid provider if it breaks.
-export const fetchYahooProvents: FetchProvents = async (ticker) => {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}.SA?range=6mo&interval=1d&events=div`;
+export const fetchYahooProvents = async (ticker: string, range = "6mo"): Promise<ProventEvent[]> => {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}.SA?range=${range}&interval=1d&events=div`;
   const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error(`Yahoo responded ${response.status}`);
   const body = (await response.json()) as { chart?: { result?: Array<{ events?: { dividends?: Record<string, { date: number; amount: number }> } }> } };
@@ -113,8 +113,35 @@ export async function syncDividendsForAllUsers() {
   return { created };
 }
 
-/** Estimate per held asset: last distribution times the current quantity. */
-export async function estimateNextDividends(fetchProvents: FetchProvents = fetchYahooProvents) {
+const monthKeyAt = (reference: Date, offset: number) => dateKey(new Date(Date.UTC(reference.getUTCFullYear(), reference.getUTCMonth() + offset, 1))).slice(0, 7);
+
+/**
+ * Per-share forecast for the month after `today`, or null when the asset does not pay in it.
+ * Monthly payers: median of the last 3 months. Others: what they paid in the same month a year before.
+ */
+export function forecastNextMonth(events: ProventEvent[], today: Date) {
+  const totals = new Map<string, number>();
+  for (const event of events) totals.set(event.exDate.slice(0, 7), (totals.get(event.exDate.slice(0, 7)) ?? 0) + event.amountPerShare);
+
+  const lastYear = monthKeyAt(today, -11);
+  const sameMonth = events.filter((event) => event.exDate.startsWith(lastYear)).sort((left, right) => left.exDate.localeCompare(right.exDate));
+  const recentMonths = Array.from({ length: 12 }, (_, index) => monthKeyAt(today, -index)).filter((month) => totals.has(month));
+
+  if (recentMonths.length >= 10) {
+    const [, median] = recentMonths.slice(0, 3).map((month) => totals.get(month)!).sort((left, right) => left - right);
+    const latest = events.map((event) => event.exDate).sort().at(-1)!;
+    return { amountPerShare: median, day: Number((sameMonth[0]?.exDate ?? latest).slice(8)), monthly: true };
+  }
+
+  if (sameMonth.length === 0) return null;
+  return { amountPerShare: totals.get(lastYear)!, day: Number(sameMonth[0].exDate.slice(8)), monthly: false };
+}
+
+/** Forecast for next month: only assets expected to pay in it, times the current quantity. */
+export async function estimateNextDividends(
+  fetchProvents: FetchProvents = (ticker) => fetchYahooProvents(ticker, "2y"),
+  today = new Date()
+) {
   const [assets, operations] = await Promise.all([listAssets(), listOperations()]);
   const failed: string[] = [];
 
@@ -130,9 +157,9 @@ export async function estimateNextDividends(fetchProvents: FetchProvents = fetch
       if (quantity <= 0) return null;
 
       try {
-        const [last] = (await fetchProvents(ticker)).sort((left, right) => right.exDate.localeCompare(left.exDate));
-        if (!last) return null;
-        return { ticker, quantity, ...last, total: Math.round(quantity * last.amountPerShare * 100) / 100 };
+        const forecast = forecastNextMonth(await fetchProvents(ticker), today);
+        if (!forecast) return null;
+        return { ticker, quantity, ...forecast, total: Math.round(quantity * forecast.amountPerShare * 100) / 100 };
       } catch {
         failed.push(ticker);
         return null;
@@ -141,5 +168,10 @@ export async function estimateNextDividends(fetchProvents: FetchProvents = fetch
   );
 
   const found = items.filter((item) => item !== null).sort((left, right) => right.total - left.total);
-  return { items: found, total: Math.round(found.reduce((sum, item) => sum + item.total, 0) * 100) / 100, failed };
+  return {
+    month: monthKeyAt(today, 1),
+    items: found,
+    total: Math.round(found.reduce((sum, item) => sum + item.total, 0) * 100) / 100,
+    failed
+  };
 }
